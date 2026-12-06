@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRYPTO LAB — Cipher Playground</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080c10;
+      --panel:    #0d1117;
+      --border:   #1e2d3d;
+      --primary:  #00d4ff;
+      --green:    #39ff8b;
+      --amber:    #ffb347;
+      --red:      #ff4444;
+      --dim:      #3d5168;
+      --text:     #c9d1d9;
+      --subtext:  #566473;
+      --font:     'Courier New', Courier, monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── scanlines overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,0.07) 2px,
+        rgba(0,0,0,0.07) 4px
+      );
+    }
+
+    /* ── header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-icon {
+      width: 32px; height: 32px; border-radius: 6px;
+      background: linear-gradient(135deg, #0a2a3a, #001f2a);
+      border: 1px solid var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; box-shadow: 0 0 10px rgba(0,212,255,0.2);
+    }
+    .logo-text { font-size: 0.9rem; font-weight: bold; color: var(--primary); letter-spacing: 0.15em; }
+    .logo-sub  { font-size: 0.62rem; color: var(--dim); letter-spacing: 0.1em; }
+
+    .status-bar {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .status-dot {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.65rem; color: var(--subtext); letter-spacing: 0.08em;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      animation: blink 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── main layout ── */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 24px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── section title ── */
+    .section-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── cipher selector ── */
+    .cipher-tabs {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .cipher-tab {
+      padding: 8px 18px; border-radius: 4px; font-family: var(--font);
+      font-size: 0.72rem; letter-spacing: 0.1em; font-weight: bold;
+      border: 1px solid var(--border); background: var(--panel);
+      color: var(--subtext); cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cipher-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .cipher-tab.active {
+      border-color: var(--primary); color: var(--primary);
+      background: rgba(0,212,255,0.07);
+      box-shadow: 0 0 12px rgba(0,212,255,0.1);
+    }
+
+    /* ── cipher description ── */
+    .cipher-info {
+      font-size: 0.72rem; color: var(--subtext); line-height: 1.7;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 56px;
+    }
+    .cipher-info span { color: var(--amber); }
+
+    /* ── key row ── */
+    .key-row {
+      display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;
+    }
+    .key-group {
+      display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px;
+    }
+    .key-group label {
+      font-size: 0.6rem; letter-spacing: 0.1em; color: var(--dim); text-transform: uppercase;
+    }
+    .key-group input, .key-group select {
+      background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font); font-size: 0.82rem;
+      padding: 9px 12px; border-radius: 4px; outline: none;
+      transition: border-color 0.15s;
+    }
+    .key-group input:focus, .key-group select:focus { border-color: var(--primary); }
+    .key-group input::placeholder { color: var(--dim); }
+    .key-group select option { background: #0d1117; }
+
+    /* shift slider */
+    .shift-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    input[type=range] {
+      flex: 1; appearance: none; height: 3px; border-radius: 2px;
+      background: var(--border); outline: none; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none; width: 16px; height: 16px;
+      border-radius: 50%; background: var(--primary); cursor: pointer;
+      box-shadow: 0 0 8px rgba(0,212,255,0.5);
+    }
+    .shift-val {
+      font-size: 0.85rem; color: var(--primary); min-width: 28px; text-align: right;
+    }
+
+    /* ── io grid ── */
+    .io-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 620px) { .io-grid { grid-template-columns: 1fr; } }
+
+    .io-panel {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .io-label {
+      font-size: 0.6rem; letter-spacing: 0.12em; color: var(--dim); text-transform: uppercase;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .io-label .badge {
+      font-size: 0.58rem; padding: 2px 7px; border-radius: 2px; letter-spacing: 0.08em;
+    }
+    .badge-enc { background: rgba(0,212,255,0.12); color: var(--primary); border: 1px solid rgba(0,212,255,0.25); }
+    .badge-dec { background: rgba(57,255,139,0.1);  color: var(--green);   border: 1px solid rgba(57,255,139,0.2); }
+
+    textarea {
+      background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font); font-size: 0.82rem;
+      padding: 14px; border-radius: 6px; resize: vertical;
+      min-height: 140px; outline: none; line-height: 1.7;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { border-color: var(--primary); }
+    textarea.output {
+      color: var(--green); border-color: rgba(57,255,139,0.2);
+      background: rgba(0,255,100,0.02); cursor: default;
+    }
+    textarea::placeholder { color: var(--dim); }
+
+    /* ── action bar ── */
+    .action-bar {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 22px; border-radius: 4px; font-family: var(--font);
+      font-size: 0.75rem; font-weight: bold; letter-spacing: 0.1em;
+      cursor: pointer; border: 1px solid; transition: all 0.15s;
+    }
+    .btn-primary {
+      background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.4);
+      color: var(--primary);
+    }
+    .btn-primary:hover { background: rgba(0,212,255,0.18); box-shadow: 0 0 14px rgba(0,212,255,0.15); }
+    .btn-secondary {
+      background: var(--panel); border-color: var(--border);
+      color: var(--subtext);
+    }
+    .btn-secondary:hover { border-color: var(--amber); color: var(--amber); }
+    .btn-danger {
+      background: var(--panel); border-color: rgba(255,68,68,0.3);
+      color: rgba(255,68,68,0.6);
+    }
+    .btn-danger:hover { border-color: var(--red); color: var(--red); }
+    .btn:active { transform: scale(0.97); }
+
+    .copy-hint {
+      font-size: 0.65rem; color: var(--dim); margin-left: auto;
+    }
+    .copy-hint.copied { color: var(--green); }
+
+    /* ── visualizer ── */
+    .viz-panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 6px; padding: 16px 18px;
+      overflow: hidden;
+    }
+    .viz-title {
+      font-size: 0.6rem; letter-spacing: 0.12em; color: var(--dim);
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .viz-stream {
+      font-size: 0.78rem; line-height: 1.8;
+      word-break: break-all; max-height: 80px; overflow: hidden;
+      position: relative;
+    }
+    .viz-stream::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 30px;
+      background: linear-gradient(transparent, var(--panel));
+    }
+    .char-orig { color: var(--subtext); }
+    .char-enc  { color: var(--primary); }
+    .char-arrow { color: var(--dim); font-size: 0.6rem; }
+
+    /* ── bit flip animation ── */
+    @keyframes flip {
+      0%   { transform: rotateX(0deg); opacity: 1; }
+      50%  { transform: rotateX(90deg); opacity: 0; }
+      100% { transform: rotateX(0deg); opacity: 1; }
+    }
+    .flipping { animation: flip 0.2s ease; }
+
+    /* ── stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 620px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px 14px;
+    }
+    .stat-label { font-size: 0.58rem; color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+    .stat-value { font-size: 1.1rem; color: var(--primary); font-weight: bold; }
+    .stat-value.green { color: var(--green); }
+    .stat-value.amber { color: var(--amber); }
+
+    /* ── entropy bar ── */
+    .entropy-bar-wrap {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 6px; padding: 14px 16px;
+    }
+    .entropy-label-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px;
+    }
+    .entropy-label-row span:first-child { font-size: 0.6rem; color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase; }
+    .entropy-val { font-size: 0.75rem; color: var(--amber); font-weight: bold; }
+    .entropy-track {
+      height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+    }
+    .entropy-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--green), var(--primary), var(--amber));
+      transition: width 0.4s ease;
+    }
+    .entropy-desc {
+      margin-top: 6px; font-size: 0.62rem; color: var(--subtext);
+    }
+
+    /* ── freq chart ── */
+    .freq-chart {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 6px; padding: 14px 16px;
+    }
+    .freq-bars {
+      display: flex; align-items: flex-end; gap: 2px; height: 60px;
+      margin-top: 8px;
+    }
+    .freq-bar-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
+    }
+    .freq-bar {
+      width: 100%; background: rgba(0,212,255,0.35); border-radius: 2px 2px 0 0;
+      min-height: 1px;
+      transition: height 0.3s ease;
+    }
+    .freq-bar-lbl {
+      font-size: 0.5rem; color: var(--dim); line-height: 1;
+    }
+
+    /* ── log ── */
+    .log-panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 6px; padding: 14px 16px; max-height: 140px; overflow-y: auto;
+    }
+    .log-panel::-webkit-scrollbar { width: 4px; }
+    .log-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .log-entry {
+      font-size: 0.68rem; color: var(--subtext); line-height: 1.9; border-bottom: 1px solid rgba(30,45,61,0.5);
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-time { color: var(--dim); margin-right: 10px; }
+    .log-entry.good  .log-msg { color: var(--green); }
+    .log-entry.warn  .log-msg { color: var(--amber); }
+    .log-entry.info  .log-msg { color: var(--primary); }
+
+    /* ── footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 24px;
+      font-size: 0.6rem; color: var(--dim); letter-spacing: 0.08em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔐</div>
+    <div>
+      <div class="logo-text">CRYPTO LAB</div>
+      <div class="logo-sub">CIPHER PLAYGROUND</div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="status-dot"><span class="dot"></span> SYSTEM ONLINE</div>
+    <div class="status-dot" id="clockDisplay">--:--:--</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Cipher selector -->
+  <div>
+    <div class="section-label">Select Cipher</div>
+    <div class="cipher-tabs" id="cipherTabs">
+      <button class="cipher-tab active" data-cipher="caesar">CAESAR</button>
+      <button class="cipher-tab" data-cipher="vigenere">VIGENÈRE</button>
+      <button class="cipher-tab" data-cipher="atbash">ATBASH</button>
+      <button class="cipher-tab" data-cipher="xor">XOR</button>
+      <button class="cipher-tab" data-cipher="base64">BASE64</button>
+      <button class="cipher-tab" data-cipher="rot13">ROT-13</button>
+    </div>
+  </div>
+
+  <!-- Cipher description -->
+  <div class="cipher-info" id="cipherInfo"></div>
+
+  <!-- Key configuration -->
+  <div>
+    <div class="section-label">Key Configuration</div>
+    <div class="key-row" id="keyConfig"></div>
+  </div>
+
+  <!-- IO -->
+  <div>
+    <div class="section-label">Input / Output</div>
+    <div class="io-grid">
+      <div class="io-panel">
+        <div class="io-label">
+          Plaintext Input
+          <span class="badge badge-enc">PLAINTEXT</span>
+        </div>
+        <textarea id="inputText" placeholder="Type your message here..."></textarea>
+      </div>
+      <div class="io-panel">
+        <div class="io-label">
+          Cipher Output
+          <span class="badge badge-dec">CIPHERTEXT</span>
+        </div>
+        <textarea id="outputText" class="output" readonly placeholder="Encrypted output will appear here..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="runEncrypt()">⬡ ENCRYPT</button>
+    <button class="btn btn-secondary" onclick="runDecrypt()">⬡ DECRYPT</button>
+    <button class="btn btn-secondary" onclick="swapBuffers()">⇅ SWAP</button>
+    <button class="btn btn-danger" onclick="clearAll()">✕ CLEAR</button>
+    <span class="copy-hint" id="copyHint">Click output to copy</span>
+  </div>
+
+  <!-- Character visualizer -->
+  <div>
+    <div class="section-label">Transformation Visualizer</div>
+    <div class="viz-panel">
+      <div class="viz-title">Character-level transformation (first 60 chars)</div>
+      <div class="viz-stream" id="vizStream">—</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div>
+    <div class="section-label">Analysis</div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Input Length</div>
+        <div class="stat-value" id="statInputLen">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Output Length</div>
+        <div class="stat-value green" id="statOutputLen">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unique Chars</div>
+        <div class="stat-value amber" id="statUnique">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Operations</div>
+        <div class="stat-value" id="statOps">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entropy + frequency -->
+  <div class="io-grid">
+    <div class="entropy-bar-wrap">
+      <div class="entropy-label-row">
+        <span>Shannon Entropy</span>
+        <span class="entropy-val" id="entropyVal">0.000 bits/char</span>
+      </div>
+      <div class="entropy-track">
+        <div class="entropy-fill" id="entropyFill" style="width:0%"></div>
+      </div>
+      <div class="entropy-desc" id="entropyDesc">Enter text to analyze entropy.</div>
+    </div>
+
+    <div class="freq-chart">
+      <div class="viz-title">Output Letter Frequency (A–Z)</div>
+      <div class="freq-bars" id="freqBars"></div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div>
+    <div class="section-label">Operation Log</div>
+    <div class="log-panel" id="opLog">
+      <div class="log-entry info"><span class="log-time" id="initTime"></span><span class="log-msg">CRYPTO LAB INITIALIZED. SELECT A CIPHER AND BEGIN.</span></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>CRYPTO LAB · EDUCATIONAL CIPHER PLAYGROUND · ALL PROCESSING LOCAL · NO DATA TRANSMITTED</footer>
+
+<!-- Fun fake ad — terminal style -->
+<div id="fake-ad" style="
+  border-top: 1px solid #1e2d3d;
+  padding: 16px 24px 20px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.7rem;
+  background: #0d1117;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+">
+  <div style="font-size:0.55rem;color:#3d5168;letter-spacing:.12em;text-transform:uppercase;">[ LUMIN ]</div>
+  <div id="crypto-ad-content" style="
+    border: 1px solid #1e2d3d;
+    border-radius:6px;
+    padding:14px 20px;
+    max-width:520px;
+    width:100%;
+    background:#080c10;
+    position:relative;
+  "></div>
+  <div style="font-size:0.55rem;color:#3d5168;cursor:pointer;" onclick="document.getElementById('fake-ad').remove()">[ DISMISS AD ]</div>
+  <div style="font-size:0.55rem;margin-top:4px;">
+    <a href="https://lumin.natechiang.net" target="_blank" rel="noopener" style="color:#00d4ff;text-decoration:none;letter-spacing:.08em;">[ LUMIN.NATECHIANG.NET → ]</a>
+  </div>
+</div>
+
+<script>
+  const cryptoAds = [
+    {
+      label: 'ENCRYPTION_UPGRADE',
+      headline: '> Is your Caesar cipher shift still 13?',
+      body: 'Everyone knows it\'s 13. Upgrade to <span style="color:#00d4ff">ShiftGuard Pro™</span> — now with shifts 14 through 16.',
+      cta: 'INSTALL_SHIFTGUARD',
+    },
+    {
+      label: 'FREQUENCY_ANALYSIS',
+      headline: '> Your E\'s are showing.',
+      body: 'Frequency analysis detected <span style="color:#ffb347">suspicious vowel usage</span> in your plaintext. <span style="color:#39ff8b">VowelVault™</span> hides them. Probably.',
+      cta: 'BUY_VOWELVAULT',
+    },
+    {
+      label: 'QUANTUM_OFFER',
+      headline: '> Hackers are reading this right now.',
+      body: 'Protect yourself with <span style="color:#00d4ff">QuantumLock™</span> — 4096-bit encryption for your grocery list.',
+      cta: 'GET_QUANTUM_PROTECTION',
+    },
+    {
+      label: 'BASE64_AWARENESS',
+      headline: '> Base64 is not encryption.',
+      body: 'But <span style="color:#39ff8b">Base65™</span> might be. We added one more character. Patent pending.',
+      cta: 'LEARN_MORE',
+    },
+    {
+      label: 'VIGENERE_PROMO',
+      headline: '> Your keyword is too short.',
+      body: '<span style="color:#ffb347">KeyLengthPro™</span> generates keywords up to 40 characters long. The word "SECURITY" is already taken by 3 billion people.',
+      cta: 'GENERATE_KEY',
+    },
+  ];
+  const ad = cryptoAds[Math.floor(Math.random() * cryptoAds.length)];
+  document.getElementById('crypto-ad-content').innerHTML = `
+    <div style="font-size:0.55rem;color:#3d5168;letter-spacing:.1em;margin-bottom:8px;">AD_MODULE: ${ad.label}</div>
+    <div style="color:#c9d1d9;margin-bottom:6px;font-size:0.78rem;">${ad.headline}</div>
+    <div style="color:#566473;line-height:1.7;margin-bottom:12px;font-size:0.72rem;">${ad.body}</div>
+    <div style="
+      display:inline-block;
+      border:1px solid rgba(0,212,255,0.4);
+      color:#00d4ff;
+      padding:7px 16px;
+      border-radius:4px;
+      font-size:0.68rem;
+      letter-spacing:.1em;
+      cursor:pointer;
+      background:rgba(0,212,255,0.07);
+      transition:background .15s;
+    " onmouseover="this.style.background='rgba(0,212,255,0.15)'" onmouseout="this.style.background='rgba(0,212,255,0.07)'"
+       onclick="this.textContent='> COMMAND_EXECUTED'"
+    >$ ${ad.cta}</div>
+  `;
+</script>
+
+<script>
+'use strict';
+
+/* ── STATE ── */
+let currentCipher = 'caesar';
+let opCount = 0;
+
+/* ── CLOCK ── */
+function updateClock() {
+  document.getElementById('clockDisplay').textContent =
+    new Date().toLocaleTimeString('en-US', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+document.getElementById('initTime').textContent =
+  '[' + new Date().toLocaleTimeString('en-US', { hour12: false }) + ']';
+
+/* ── CIPHER DEFINITIONS ── */
+const CIPHERS = {
+  caesar: {
+    name: 'Caesar Cipher',
+    desc: 'Each letter is shifted by a fixed number of positions in the alphabet. ' +
+          '<span>Key: shift amount (1–25)</span>. Named after Julius Caesar who used a shift of 3. ' +
+          'Trivially broken by frequency analysis — only 25 possible keys.',
+    renderKey() {
+      return `
+        <div class="key-group" style="flex:2">
+          <label>Shift Amount (1–25)</label>
+          <div class="shift-row">
+            <input type="range" id="caesarShift" min="1" max="25" value="13" oninput="updateShiftVal()" />
+            <span class="shift-val" id="shiftVal">13</span>
+          </div>
+        </div>`;
+    },
+    encrypt(text) {
+      const shift = parseInt(document.getElementById('caesarShift').value);
+      return caesarShift(text, shift);
+    },
+    decrypt(text) {
+      const shift = parseInt(document.getElementById('caesarShift').value);
+      return caesarShift(text, 26 - shift);
+    }
+  },
+
+  rot13: {
+    name: 'ROT-13',
+    desc: 'A special case of the Caesar cipher with a shift of 13. ' +
+          '<span>No key needed</span> — applying it twice returns the original text. ' +
+          'Commonly used to hide spoilers on the internet. Shift is fixed at 13.',
+    renderKey() {
+      return `<div class="key-group"><label>Key</label>
+        <input type="text" value="FIXED SHIFT = 13" readonly style="color:var(--dim)" /></div>`;
+    },
+    encrypt(text) { return caesarShift(text, 13); },
+    decrypt(text) { return caesarShift(text, 13); }
+  },
+
+  atbash: {
+    name: 'Atbash Cipher',
+    desc: 'Ancient Hebrew cipher that maps each letter to its reverse in the alphabet. ' +
+          '<span>A↔Z, B↔Y, C↔X…</span> No key needed. ' +
+          'Symmetric — encrypting twice returns the original. Used in the Bible (Book of Jeremiah).',
+    renderKey() {
+      return `<div class="key-group"><label>Key</label>
+        <input type="text" value="A↔Z B↔Y C↔X (FIXED)" readonly style="color:var(--dim)" /></div>`;
+    },
+    encrypt(text) { return atbash(text); },
+    decrypt(text) { return atbash(text); }
+  },
+
+  vigenere: {
+    name: 'Vigenère Cipher',
+    desc: 'Uses a repeating keyword to apply multiple Caesar shifts. ' +
+          '<span>Key: any word or phrase</span>. Considered unbreakable for centuries — ' +
+          '"le chiffre indéchiffrable". Broken by Kasiski in 1863 using index of coincidence.',
+    renderKey() {
+      return `<div class="key-group" style="flex:2">
+        <label>Keyword (letters only)</label>
+        <input type="text" id="vigKey" placeholder="e.g. SECRET" oninput="autoRun()"
+          style="text-transform:uppercase" maxlength="40" value="KEY" />
+      </div>`;
+    },
+    encrypt(text) {
+      const key = (document.getElementById('vigKey').value || 'KEY').replace(/[^a-zA-Z]/g,'').toUpperCase();
+      return vigenere(text, key, false);
+    },
+    decrypt(text) {
+      const key = (document.getElementById('vigKey').value || 'KEY').replace(/[^a-zA-Z]/g,'').toUpperCase();
+      return vigenere(text, key, true);
+    }
+  },
+
+  xor: {
+    name: 'XOR Cipher',
+    desc: 'Each byte of the input is XORed with a repeating key byte. ' +
+          '<span>Key: a number 1–255 (the XOR key byte)</span>. ' +
+          'Symmetric — same operation encrypts and decrypts. ' +
+          'Output rendered as hex. Vulnerable to known-plaintext attack if key is short.',
+    renderKey() {
+      return `
+        <div class="key-group" style="flex:2">
+          <label>XOR Key Byte (1–255)</label>
+          <div class="shift-row">
+            <input type="range" id="xorKey" min="1" max="255" value="42" oninput="updateXorVal()" />
+            <span class="shift-val" id="xorVal">42</span>
+          </div>
+        </div>`;
+    },
+    encrypt(text) {
+      const key = parseInt(document.getElementById('xorKey').value);
+      return Array.from(text).map(c => (c.charCodeAt(0) ^ key).toString(16).padStart(2,'0')).join(' ');
+    },
+    decrypt(text) {
+      const key = parseInt(document.getElementById('xorKey').value);
+      try {
+        return text.trim().split(/\s+/).map(h => String.fromCharCode(parseInt(h, 16) ^ key)).join('');
+      } catch { return '[INVALID HEX INPUT]'; }
+    }
+  },
+
+  base64: {
+    name: 'Base64 Encoding',
+    desc: '<span>Not a cipher — an encoding scheme</span> that represents binary data using 64 printable ASCII characters. ' +
+          'No key needed. Widely used to transmit data over text protocols (email, URLs, JWTs). ' +
+          'Not encryption — anyone can decode it instantly.',
+    renderKey() {
+      return `<div class="key-group"><label>Key</label>
+        <input type="text" value="NONE (encoding only)" readonly style="color:var(--dim)" /></div>`;
+    },
+    encrypt(text) {
+      try { return btoa(unescape(encodeURIComponent(text))); }
+      catch { return '[ENCODING ERROR]'; }
+    },
+    decrypt(text) {
+      try { return decodeURIComponent(escape(atob(text.trim()))); }
+      catch { return '[INVALID BASE64]'; }
+    }
+  }
+};
+
+/* ── CIPHER ALGORITHMS ── */
+
+function caesarShift(text, n) {
+  return text.replace(/[a-zA-Z]/g, c => {
+    const base = c >= 'a' ? 97 : 65;
+    return String.fromCharCode(((c.charCodeAt(0) - base + n) % 26) + base);
+  });
+}
+
+function atbash(text) {
+  return text.replace(/[a-zA-Z]/g, c => {
+    const base = c >= 'a' ? 97 : 65;
+    return String.fromCharCode(base + 25 - (c.charCodeAt(0) - base));
+  });
+}
+
+function vigenere(text, key, decrypt) {
+  let ki = 0;
+  return text.replace(/[a-zA-Z]/g, c => {
+    const base  = c >= 'a' ? 97 : 65;
+    const kBase = key[ki % key.length].charCodeAt(0) - 65;
+    ki++;
+    const shift = decrypt ? 26 - kBase : kBase;
+    return String.fromCharCode(((c.charCodeAt(0) - base + shift) % 26) + base);
+  });
+}
+
+/* ── UI HELPERS ── */
+
+function updateShiftVal() {
+  const v = document.getElementById('caesarShift').value;
+  document.getElementById('shiftVal').textContent = v;
+  autoRun();
+}
+
+function updateXorVal() {
+  const v = document.getElementById('xorKey').value;
+  document.getElementById('xorVal').textContent = v;
+  autoRun();
+}
+
+function selectCipher(name) {
+  currentCipher = name;
+  document.querySelectorAll('.cipher-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.cipher === name));
+
+  const cipher = CIPHERS[name];
+  document.getElementById('cipherInfo').innerHTML = `<b style="color:var(--text)">${cipher.name}</b> — ${cipher.desc}`;
+  document.getElementById('keyConfig').innerHTML = cipher.renderKey();
+
+  // Rebind key input listeners
+  const vigKeyEl = document.getElementById('vigKey');
+  if (vigKeyEl) vigKeyEl.addEventListener('input', autoRun);
+  const rangeEl  = document.getElementById('caesarShift') || document.getElementById('xorKey');
+  if (rangeEl)  rangeEl.addEventListener('input', autoRun);
+
+  autoRun();
+  log(`Cipher loaded: ${cipher.name}`, 'info');
+}
+
+/* ── OPERATIONS ── */
+
+let lastMode = 'encrypt'; // track last operation for auto-run
+
+function runEncrypt() {
+  lastMode = 'encrypt';
+  const input  = document.getElementById('inputText').value;
+  if (!input.trim()) { log('No input text.', 'warn'); return; }
+  const cipher = CIPHERS[currentCipher];
+  const output = cipher.encrypt(input);
+  document.getElementById('outputText').value = output;
+  opCount++;
+  document.getElementById('statOps').textContent = opCount;
+  updateStats(input, output);
+  updateViz(input, output);
+  log(`ENCRYPT [${cipher.name}] — ${input.length} chars → ${output.length} chars`, 'good');
+}
+
+function runDecrypt() {
+  lastMode = 'decrypt';
+  const input  = document.getElementById('inputText').value;
+  if (!input.trim()) { log('No input text.', 'warn'); return; }
+  const cipher = CIPHERS[currentCipher];
+  const output = cipher.decrypt(input);
+  document.getElementById('outputText').value = output;
+  opCount++;
+  document.getElementById('statOps').textContent = opCount;
+  updateStats(input, output);
+  updateViz(input, output);
+  log(`DECRYPT [${cipher.name}] — ${input.length} chars in`, 'good');
+}
+
+function swapBuffers() {
+  const inp = document.getElementById('inputText');
+  const out = document.getElementById('outputText');
+  inp.value = out.value;
+  out.value = '';
+  autoRun();
+  log('Buffers swapped.', 'info');
+}
+
+function clearAll() {
+  document.getElementById('inputText').value  = '';
+  document.getElementById('outputText').value = '';
+  document.getElementById('vizStream').innerHTML = '—';
+  updateStats('', '');
+  log('Buffers cleared.', 'warn');
+}
+
+let autoRunTimer = null;
+function autoRun() {
+  clearTimeout(autoRunTimer);
+  autoRunTimer = setTimeout(() => {
+    const input = document.getElementById('inputText').value;
+    if (!input) { updateStats('', ''); return; }
+    if (lastMode === 'decrypt') runDecrypt(); else runEncrypt();
+  }, 120);
+}
+
+/* ── VISUALIZER ── */
+
+function updateViz(input, output) {
+  const N = Math.min(60, input.length);
+  if (!N) { document.getElementById('vizStream').innerHTML = '—'; return; }
+  let html = '';
+  for (let i = 0; i < N; i++) {
+    const a = escHtml(input[i]);
+    const b = escHtml(output[i] || '?');
+    html += `<span class="char-orig">${a}</span><span class="char-arrow">→</span><span class="char-enc">${b}</span> `;
+  }
+  document.getElementById('vizStream').innerHTML = html;
+}
+
+function escHtml(c) {
+  if (c === ' ') return '·';
+  if (c === '<') return '&lt;';
+  if (c === '>') return '&gt;';
+  if (c === '&') return '&amp;';
+  return c;
+}
+
+/* ── STATS & ENTROPY ── */
+
+function updateStats(input, output) {
+  document.getElementById('statInputLen').textContent  = input.length;
+  document.getElementById('statOutputLen').textContent = output.length;
+  document.getElementById('statUnique').textContent    = new Set(output).size;
+
+  const entropy = shannonEntropy(output);
+  const maxEntropy = 8; // bits for arbitrary byte
+  const pct = Math.min(100, (entropy / maxEntropy) * 100);
+  document.getElementById('entropyVal').textContent   = entropy.toFixed(3) + ' bits/char';
+  document.getElementById('entropyFill').style.width  = pct + '%';
+  document.getElementById('entropyDesc').textContent  = entropyLabel(entropy);
+
+  renderFreq(output);
+}
+
+function shannonEntropy(text) {
+  if (!text) return 0;
+  const freq = {};
+  for (const c of text) freq[c] = (freq[c] || 0) + 1;
+  const n = text.length;
+  return -Object.values(freq).reduce((sum, f) => {
+    const p = f / n;
+    return sum + p * Math.log2(p);
+  }, 0);
+}
+
+function entropyLabel(e) {
+  if (e === 0)    return 'No data.';
+  if (e < 1.5)    return 'Very low entropy — highly predictable. Poor cipher strength.';
+  if (e < 3)      return 'Low entropy — detectable patterns present.';
+  if (e < 4.5)    return 'Moderate entropy — some structure remains.';
+  if (e < 6)      return 'Good entropy — hard to distinguish from random.';
+  if (e < 7.5)    return 'High entropy — approaching theoretical maximum.';
+  return               'Near-maximum entropy — excellent cipher diffusion.';
+}
+
+function renderFreq(text) {
+  const upper = text.toUpperCase();
+  const counts = {};
+  for (const c of upper) if (c >= 'A' && c <= 'Z') counts[c] = (counts[c] || 0) + 1;
+  const maxCount = Math.max(1, ...Object.values(counts));
+
+  const container = document.getElementById('freqBars');
+  container.innerHTML = '';
+
+  for (let i = 0; i < 26; i++) {
+    const ch  = String.fromCharCode(65 + i);
+    const cnt = counts[ch] || 0;
+    const h   = Math.round((cnt / maxCount) * 52);
+    const wrap = document.createElement('div');
+    wrap.className = 'freq-bar-wrap';
+    wrap.innerHTML = `
+      <div class="freq-bar" style="height:${h}px" title="${ch}: ${cnt}"></div>
+      <div class="freq-bar-lbl">${ch}</div>`;
+    container.appendChild(wrap);
+  }
+}
+
+/* ── LOG ── */
+
+function log(msg, level = 'info') {
+  const panel = document.getElementById('opLog');
+  const time  = new Date().toLocaleTimeString('en-US', { hour12: false });
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${level}`;
+  entry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-msg">${msg}</span>`;
+  panel.appendChild(entry);
+  panel.scrollTop = panel.scrollHeight;
+}
+
+/* ── COPY OUTPUT ── */
+document.getElementById('outputText').addEventListener('click', () => {
+  const val = document.getElementById('outputText').value;
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => {
+    const hint = document.getElementById('copyHint');
+    hint.textContent = '✓ COPIED TO CLIPBOARD';
+    hint.classList.add('copied');
+    setTimeout(() => {
+      hint.textContent = 'Click output to copy';
+      hint.classList.remove('copied');
+    }, 2000);
+  });
+});
+
+/* ── LIVE TYPING ── */
+document.getElementById('inputText').addEventListener('input', autoRun);
+
+/* ── CIPHER TABS ── */
+document.querySelectorAll('.cipher-tab').forEach(tab => {
+  tab.addEventListener('click', () => selectCipher(tab.dataset.cipher));
+});
+
+/* ── INIT ── */
+selectCipher('caesar');
+renderFreq('');
+updateStats('', '');
+</script>
+</body>
+</html>
