@@ -383,6 +383,7 @@
       <button class="cipher-tab" data-cipher="xor">XOR</button>
       <button class="cipher-tab" data-cipher="base64">BASE64</button>
       <button class="cipher-tab" data-cipher="rot13">ROT-13</button>
+      <button class="cipher-tab" data-cipher="aes">AES-256</button>
     </div>
   </div>
 
@@ -691,8 +692,33 @@ const CIPHERS = {
     }
   },
 
-  base64: {
-    name: 'Base64 Encoding',
+  aes: {
+    name: 'AES-256-GCM',
+    desc: '<span>Industry-standard symmetric encryption</span> — AES-256 in GCM mode (Authenticated Encryption). ' +
+          'Uses your passphrase + PBKDF2 (100k iterations) to derive a 256-bit key with a random salt. ' +
+          'Each encryption uses a unique random IV. <span>Output: base64-encoded salt + IV + ciphertext + auth tag.</span> ' +
+          'Cannot be broken by brute force with current hardware.',
+    renderKey() {
+      return `<div class="key-group" style="flex:2">
+        <label>Passphrase</label>
+        <input type="password" id="aesPass" placeholder="Enter passphrase…" oninput="clearAesOutput()" autocomplete="off" />
+      </div>
+      <div class="key-group" style="flex:0 0 auto">
+        <label>&nbsp;</label>
+        <button class="btn btn-secondary" onclick="toggleAesPass()" style="padding:9px 14px;font-size:0.7rem;">SHOW</button>
+      </div>`;
+    },
+    async encrypt(text) {
+      const pass = document.getElementById('aesPass').value;
+      if (!pass) return '[ERROR: PASSPHRASE REQUIRED]';
+      return await aesEncrypt(text, pass);
+    },
+    async decrypt(text) {
+      const pass = document.getElementById('aesPass').value;
+      if (!pass) return '[ERROR: PASSPHRASE REQUIRED]';
+      return await aesDecrypt(text.trim(), pass);
+    }
+  },
     desc: '<span>Not a cipher — an encoding scheme</span> that represents binary data using 64 printable ASCII characters. ' +
           'No key needed. Widely used to transmit data over text protocols (email, URLs, JWTs). ' +
           'Not encryption — anyone can decode it instantly.',
@@ -738,6 +764,61 @@ function vigenere(text, key, decrypt) {
   });
 }
 
+/* ── AES-256-GCM (Web Crypto API) ── */
+
+async function aesEncrypt(text, passphrase) {
+  try {
+    const enc     = new TextEncoder();
+    const salt    = crypto.getRandomValues(new Uint8Array(16));
+    const iv      = crypto.getRandomValues(new Uint8Array(12));
+    const keyMat  = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    const key     = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+      keyMat, { name: 'AES-GCM', length: 256 }, false, ['encrypt']
+    );
+    const ctBuf   = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(text));
+    // Pack: salt(16) + iv(12) + ciphertext
+    const packed  = new Uint8Array(salt.length + iv.length + ctBuf.byteLength);
+    packed.set(salt, 0);
+    packed.set(iv, 16);
+    packed.set(new Uint8Array(ctBuf), 28);
+    return btoa(String.fromCharCode(...packed));
+  } catch (e) {
+    return '[ENCRYPTION ERROR: ' + e.message + ']';
+  }
+}
+
+async function aesDecrypt(b64, passphrase) {
+  try {
+    const bytes   = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const salt    = bytes.slice(0, 16);
+    const iv      = bytes.slice(16, 28);
+    const ct      = bytes.slice(28);
+    const enc     = new TextEncoder();
+    const keyMat  = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    const key     = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+      keyMat, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+    );
+    const ptBuf   = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return new TextDecoder().decode(ptBuf);
+  } catch (e) {
+    if (e.name === 'OperationError') return '[DECRYPTION FAILED: wrong passphrase or corrupted data]';
+    return '[DECRYPTION ERROR: ' + e.message + ']';
+  }
+}
+
+function toggleAesPass() {
+  const el = document.getElementById('aesPass');
+  if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function clearAesOutput() {
+  // Clear output when passphrase changes to avoid confusion
+  document.getElementById('outputText').value = '';
+}
+
 /* ── UI HELPERS ── */
 
 function updateShiftVal() {
@@ -780,13 +861,14 @@ function runEncrypt() {
   const input  = document.getElementById('inputText').value;
   if (!input.trim()) { log('No input text.', 'warn'); return; }
   const cipher = CIPHERS[currentCipher];
-  const output = cipher.encrypt(input);
-  document.getElementById('outputText').value = output;
-  opCount++;
-  document.getElementById('statOps').textContent = opCount;
-  updateStats(input, output);
-  updateViz(input, output);
-  log(`ENCRYPT [${cipher.name}] — ${input.length} chars → ${output.length} chars`, 'good');
+  Promise.resolve(cipher.encrypt(input)).then(output => {
+    document.getElementById('outputText').value = output;
+    opCount++;
+    document.getElementById('statOps').textContent = opCount;
+    updateStats(input, output);
+    updateViz(input, output);
+    log(`ENCRYPT [${cipher.name}] — ${input.length} chars → ${output.length} chars`, 'good');
+  });
 }
 
 function runDecrypt() {
@@ -794,13 +876,14 @@ function runDecrypt() {
   const input  = document.getElementById('inputText').value;
   if (!input.trim()) { log('No input text.', 'warn'); return; }
   const cipher = CIPHERS[currentCipher];
-  const output = cipher.decrypt(input);
-  document.getElementById('outputText').value = output;
-  opCount++;
-  document.getElementById('statOps').textContent = opCount;
-  updateStats(input, output);
-  updateViz(input, output);
-  log(`DECRYPT [${cipher.name}] — ${input.length} chars in`, 'good');
+  Promise.resolve(cipher.decrypt(input)).then(output => {
+    document.getElementById('outputText').value = output;
+    opCount++;
+    document.getElementById('statOps').textContent = opCount;
+    updateStats(input, output);
+    updateViz(input, output);
+    log(`DECRYPT [${cipher.name}] — ${input.length} chars in`, 'good');
+  });
 }
 
 function swapBuffers() {
@@ -822,6 +905,7 @@ function clearAll() {
 
 let autoRunTimer = null;
 function autoRun() {
+  if (currentCipher === 'aes') return; // AES requires explicit button press
   clearTimeout(autoRunTimer);
   autoRunTimer = setTimeout(() => {
     const input = document.getElementById('inputText').value;
