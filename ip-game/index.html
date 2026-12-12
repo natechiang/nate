@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP GEOGUESS — Identify the Company</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080c10; --panel: #0d1117; --border: #1e2d3d;
+      --primary: #00d4ff; --green: #39ff8b; --amber: #ffb347;
+      --red: #ff4444; --dim: #3d5168; --text: #c9d1d9;
+      --subtext: #566473; --font: 'Courier New', Courier, monospace;
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 40px 20px; }
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px,
+        rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
+    }
+    header { text-align: center; margin-bottom: 32px; }
+    .logo-text { font-size: 1.4rem; font-weight: bold; color: var(--primary); letter-spacing: 0.2em; }
+    .logo-sub { font-size: 0.65rem; color: var(--dim); letter-spacing: 0.15em; margin-top: 4px; }
+    .score-bar { display: flex; gap: 24px; justify-content: center; margin-top: 16px; }
+    .score-item { font-size: 0.72rem; color: var(--subtext); }
+    .score-item span { color: var(--primary); font-weight: bold; }
+    #game { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+    .label { font-size: 0.6rem; letter-spacing: 0.15em; color: var(--dim); text-transform: uppercase; margin-bottom: 10px; }
+    .city-display { font-size: 2rem; font-weight: bold; color: var(--text); letter-spacing: 0.05em; }
+    .country-display { font-size: 1rem; color: var(--subtext); margin-top: 4px; }
+    .flag { font-size: 2.5rem; margin-bottom: 8px; }
+    .hint { font-size: 0.72rem; color: var(--dim); margin-top: 12px; padding: 10px 12px;
+      background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1); border-radius: 4px; }
+    .hint span { color: var(--amber); }
+    input[type=text] {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font); font-size: 1rem;
+      padding: 14px 16px; border-radius: 6px; outline: none;
+      transition: border-color 0.15s; letter-spacing: 0.05em;
+    }
+    input[type=text]:focus { border-color: var(--primary); }
+    input[type=text]::placeholder { color: var(--dim); }
+    .btn-row { display: flex; gap: 10px; }
+    .btn { flex: 1; padding: 12px; border-radius: 4px; font-family: var(--font);
+      font-size: 0.8rem; font-weight: bold; letter-spacing: 0.1em;
+      cursor: pointer; border: 1px solid; transition: all 0.15s; }
+    .btn-primary { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.4); color: var(--primary); }
+    .btn-primary:hover { background: rgba(0,212,255,0.18); }
+    .btn-skip { background: var(--panel); border-color: var(--border); color: var(--subtext); }
+    .btn-skip:hover { border-color: var(--amber); color: var(--amber); }
+    .btn:active { transform: scale(0.97); }
+    #result { display: none; }
+    .result-correct { border-color: rgba(57,255,139,0.4); background: rgba(57,255,139,0.04); }
+    .result-wrong { border-color: rgba(255,68,68,0.4); background: rgba(255,68,68,0.04); }
+    .result-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 8px; }
+    .result-title.correct { color: var(--green); }
+    .result-title.wrong { color: var(--red); }
+    .result-company { font-size: 1.5rem; font-weight: bold; color: var(--text); margin: 8px 0; }
+    .result-fact { font-size: 0.75rem; color: var(--subtext); line-height: 1.7; margin-top: 8px; }
+    .result-fact span { color: var(--amber); }
+    .btn-next { width: 100%; margin-top: 12px; }
+    #progress { display: flex; gap: 4px; justify-content: center; margin-top: 8px; }
+    .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+    .pip.correct { background: var(--green); }
+    .pip.wrong { background: var(--red); }
+    .pip.current { background: var(--primary); }
+    #final { display: none; text-align: center; }
+    .final-score { font-size: 3rem; font-weight: bold; color: var(--primary); margin: 16px 0; }
+    .final-msg { font-size: 0.85rem; color: var(--subtext); line-height: 1.8; }
+    .btn-restart { margin-top: 20px; padding: 14px 32px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-text">IP GEOGUESS</div>
+  <div class="logo-sub">IDENTIFY THE COMPANY FROM ITS HEADQUARTERS CITY</div>
+  <div class="score-bar">
+    <div class="score-item">SCORE <span id="scoreVal">0</span></div>
+    <div class="score-item">STREAK <span id="streakVal">0</span>🔥</div>
+    <div class="score-item">ROUND <span id="roundVal">1</span>/10</div>
+  </div>
+</header>
+
+<div id="game">
+  <div class="card" id="questionCard">
+    <div class="label">Headquarters Location</div>
+    <div class="flag" id="flagEl"></div>
+    <div class="city-display" id="cityEl"></div>
+    <div class="country-display" id="countryEl"></div>
+    <div class="hint" id="hintEl"></div>
+  </div>
+
+  <div class="card">
+    <div class="label">Your Guess</div>
+    <input type="text" id="guessInput" placeholder="Type the company name…" autocomplete="off" />
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="submitGuess()">⬡ SUBMIT</button>
+    <button class="btn btn-skip" onclick="skipQuestion()">↷ SKIP</button>
+  </div>
+
+  <div class="card" id="result">
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-company" id="resultCompany"></div>
+    <div class="result-fact" id="resultFact"></div>
+    <button class="btn btn-primary btn-next" onclick="nextQuestion()">NEXT ROUND →</button>
+  </div>
+
+  <div id="progress"></div>
+</div>
+
+<div id="final" class="card" style="max-width:600px;width:100%;padding:40px;text-align:center;">
+  <div class="label">Game Over</div>
+  <div class="final-score" id="finalScore"></div>
+  <div class="final-msg" id="finalMsg"></div>
+  <button class="btn btn-primary btn-restart" onclick="restartGame()">⟳ PLAY AGAIN</button>
+</div>
+
+<script>
+const COMPANIES = [
+  {
+    company: 'Nintendo',
+    city: 'Kyoto', country: 'Japan', flag: '🇯🇵',
+    aliases: ['nintendo'],
+    hint: 'They make a certain famous plumber and a handheld console.',
+    fact: 'Nintendo was founded in <span>1889</span> making playing cards before pivoting to video games in the 1970s. Their Kyoto HQ has been there since the beginning.'
+  },
+  {
+    company: 'Spotify',
+    city: 'Stockholm', country: 'Sweden', flag: '🇸🇪',
+    aliases: ['spotify'],
+    hint: 'You probably have this app on your phone right now.',
+    fact: 'Founded in <span>2006</span> by Daniel Ek and Martin Lorentzon. Stockholm is also home to IKEA, H&M, and Mojang (Minecraft).'
+  },
+  {
+    company: 'LEGO',
+    city: 'Billund', country: 'Denmark', flag: '🇩🇰',
+    aliases: ['lego'],
+    hint: 'They make colorful plastic bricks. You\'ve stepped on one barefoot.',
+    fact: 'LEGO comes from the Danish <span>"leg godt"</span> meaning "play well." Billund is a tiny town of ~6,000 people that exists almost entirely because of LEGO.'
+  },
+  {
+    company: 'Samsung',
+    city: 'Suwon', country: 'South Korea', flag: '🇰🇷',
+    aliases: ['samsung'],
+    hint: 'The world\'s largest smartphone maker. Probably made your TV.',
+    fact: 'Samsung means <span>"three stars"</span> in Korean. The company started as a grocery trading store in 1938 before becoming a tech giant.'
+  },
+  {
+    company: 'IKEA',
+    city: 'Älmhult', country: 'Sweden', flag: '🇸🇪',
+    aliases: ['ikea'],
+    hint: 'You\'ve probably assembled their furniture with that little allen key.',
+    fact: 'Founded in <span>1943</span> by 17-year-old Ingvar Kamprad. IKEA is an acronym: Ingvar Kamprad Elmtaryd Agunnaryd — his name, farm, and village.'
+  },
+  {
+    company: 'Sony',
+    city: 'Tokyo', country: 'Japan', flag: '🇯🇵',
+    aliases: ['sony'],
+    hint: 'PlayStation. Walkman. Spider-Man movies.',
+    fact: 'Sony\'s first product was a <span>rice cooker</span> that didn\'t work very well. They pivoted to tape recorders and never looked back.'
+  },
+  {
+    company: 'Pokémon Company',
+    city: 'Bellevue', country: 'United States', flag: '🇺🇸',
+    aliases: ['pokemon', 'pokémon', 'the pokemon company', 'pokemon company'],
+    hint: 'You might have seen their building on your way somewhere.',
+    fact: 'The Pokémon Company International has been in <span>Bellevue, WA</span> since 2009, right next door to Microsoft in Redmond. Gotta catch \'em all, locally.'
+  },
+  {
+    company: 'Minecraft / Mojang',
+    city: 'Stockholm', country: 'Sweden', flag: '🇸🇪',
+    aliases: ['minecraft', 'mojang', 'mojang studios'],
+    hint: 'The best-selling video game of all time. Blocks everywhere.',
+    fact: 'Minecraft was created by <span>Markus "Notch" Persson</span> in his spare time. Microsoft bought Mojang for $2.5 billion in 2014.'
+  },
+  {
+    company: 'Tesla',
+    city: 'Austin', country: 'United States', flag: '🇺🇸',
+    aliases: ['tesla'],
+    hint: 'Electric cars. You might have one of their chargers at home.',
+    fact: 'Tesla moved its HQ from Palo Alto to <span>Austin, Texas</span> in 2021. Their Gigafactory Texas is so big it has its own zip code.'
+  },
+  {
+    company: 'Valve',
+    city: 'Bellevue', country: 'United States', flag: '🇺🇸',
+    aliases: ['valve', 'steam', 'valve corporation'],
+    hint: 'They make Steam. Half-Life. Portal. And live near you.',
+    fact: 'Valve is privately owned by <span>Gabe Newell</span> who was a Microsoft employee before founding it. Despite being one of the most valuable game companies, they\'ve never gone public.'
+  },
+];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let streak = 0;
+let results = [];
+let answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  questions = shuffle(COMPANIES).slice(0, 10);
+  current = 0; score = 0; streak = 0; results = []; answered = false;
+  document.getElementById('final').style.display = 'none';
+  document.getElementById('game').style.display = 'flex';
+  buildProgress();
+  loadQuestion();
+}
+
+function buildProgress() {
+  const bar = document.getElementById('progress');
+  bar.innerHTML = '';
+  for (let i = 0; i < questions.length; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'pip' + (i === 0 ? ' current' : '');
+    pip.id = 'pip' + i;
+    bar.appendChild(pip);
+  }
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('flagEl').textContent = q.flag;
+  document.getElementById('cityEl').textContent = q.city;
+  document.getElementById('countryEl').textContent = q.country;
+  document.getElementById('hintEl').innerHTML = '💡 Hint: ' + q.hint;
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').disabled = false;
+  document.getElementById('guessInput').focus();
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('roundVal').textContent = current + 1;
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak;
+
+  // Update pips
+  for (let i = 0; i < questions.length; i++) {
+    const pip = document.getElementById('pip' + i);
+    if (i < current) {
+      pip.className = 'pip ' + (results[i] ? 'correct' : 'wrong');
+    } else if (i === current) {
+      pip.className = 'pip current';
+    } else {
+      pip.className = 'pip';
+    }
+  }
+}
+
+function submitGuess() {
+  if (answered) return;
+  const guess = document.getElementById('guessInput').value.trim().toLowerCase();
+  if (!guess) return;
+  answered = true;
+  document.getElementById('guessInput').disabled = true;
+  const q = questions[current];
+  const correct = q.aliases.some(a => guess.includes(a) || a.includes(guess));
+  showResult(correct, q);
+}
+
+function skipQuestion() {
+  if (answered) return;
+  answered = true;
+  document.getElementById('guessInput').disabled = true;
+  streak = 0;
+  document.getElementById('streakVal').textContent = streak;
+  results.push(false);
+  const q = questions[current];
+  showResult(false, q, true);
+}
+
+function showResult(correct, q, skipped = false) {
+  const resultEl = document.getElementById('result');
+  const titleEl = document.getElementById('resultTitle');
+  const companyEl = document.getElementById('resultCompany');
+  const factEl = document.getElementById('resultFact');
+
+  if (correct) {
+    score += 10 + (streak * 2);
+    streak++;
+    results.push(true);
+    resultEl.className = 'card result-correct';
+    titleEl.className = 'result-title correct';
+    titleEl.textContent = streak > 2 ? '✓ CORRECT — ' + streak + '× STREAK!' : '✓ CORRECT';
+  } else {
+    streak = 0;
+    results.push(false);
+    resultEl.className = 'card result-wrong';
+    titleEl.className = 'result-title wrong';
+    titleEl.textContent = skipped ? '↷ SKIPPED' : '✗ WRONG';
+  }
+
+  companyEl.textContent = q.company;
+  factEl.innerHTML = q.fact;
+  resultEl.style.display = 'block';
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak;
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showFinal();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showFinal() {
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('final').style.display = 'block';
+  const correct = results.filter(Boolean).length;
+  document.getElementById('finalScore').textContent = score + ' PTS';
+  const msgs = [
+    [0, 2, '💀 Back to geography class.'],
+    [3, 5, '📡 Getting there. Keep scanning.'],
+    [6, 8, '🌍 Solid network knowledge.'],
+    [9, 10, '🏆 Perfect. You know your HQs.'],
+  ];
+  const msg = msgs.find(([lo, hi]) => correct >= lo && correct <= hi);
+  document.getElementById('finalMsg').innerHTML =
+    `You got <span style="color:var(--green)">${correct}/10</span> correct.<br>${msg[2]}`;
+}
+
+function restartGame() { startGame(); }
+
+// Enter key to submit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (!answered) submitGuess();
+    else nextQuestion();
+  }
+});
+
+startGame();
+</script>
+</body>
+</html>
