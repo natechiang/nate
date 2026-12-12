@@ -33,6 +33,24 @@
     .country-display { font-size: 1rem; color: var(--subtext); margin-top: 4px; }
     .flag { font-size: 2.5rem; margin-bottom: 8px; }
     .flag img { width: 80px; height: auto; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 8px; display: block; }
+    .state-badge {
+      display: inline-block; padding: 6px 14px; border-radius: 4px;
+      font-size: 0.85rem; font-weight: bold; letter-spacing: 0.1em;
+      margin-bottom: 8px; border: 1px solid;
+    }
+    .state-WA { background: rgba(0,100,0,0.2); border-color: #2d6a2d; color: #5aff5a; }
+    .state-CA { background: rgba(180,30,30,0.2); border-color: #8b2020; color: #ffb347; }
+    .state-TX { background: rgba(0,50,150,0.2); border-color: #1a3a8a; color: #6699ff; }
+    .state-MN { background: rgba(0,50,120,0.2); border-color: #1a3070; color: #5588ff; }
+    .state-AR { background: rgba(100,0,0,0.2); border-color: #600000; color: #ff6666; }
+    .state-NY { background: rgba(0,50,100,0.2); border-color: #003060; color: #4499ff; }
+    .state-IL { background: rgba(0,100,50,0.2); border-color: #005030; color: #44ffaa; }
+    .state-GA { background: rgba(150,0,0,0.2); border-color: #800000; color: #ff5555; }
+    .state-OR { background: rgba(0,0,100,0.2); border-color: #000060; color: #aaaaff; }
+    .state-NC { background: rgba(0,50,100,0.2); border-color: #003060; color: #55aaff; }
+    .state-VA { background: rgba(50,0,100,0.2); border-color: #300060; color: #cc88ff; }
+    .state-PA { background: rgba(0,50,0,0.2); border-color: #003000; color: #66ff66; }
+    .state-other { background: rgba(50,50,50,0.2); border-color: #333; color: #aaa; }
     .hint { font-size: 0.72rem; color: var(--dim); margin-top: 12px; padding: 10px 12px;
       background: rgba(0,212,255,0.04); border: 1px solid rgba(0,212,255,0.1); border-radius: 4px; }
     .hint span { color: var(--amber); }
@@ -127,154 +145,154 @@ const COMPANIES = [
   // ── Big Tech ──
   {
     company: 'Apple',
-    city: 'Cupertino', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Cupertino', country: 'United States', flag: 'CA',
     aliases: ['apple'],
     hint: 'iPhone. Mac. iPad. The most valuable company in history.',
     fact: 'Apple was founded in a <span>garage in Los Altos</span> in 1976. The Apple Park "spaceship" campus cost $5 billion to build and holds 12,000 employees.'
   },
   {
     company: 'Google',
-    city: 'Mountain View', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Mountain View', country: 'United States', flag: 'CA',
     aliases: ['google', 'alphabet'],
     hint: 'You probably used them today. And yesterday. And every day.',
     fact: 'Google\'s name came from <span>"googol"</span> — the number 1 followed by 100 zeros. The Googleplex campus has bikes, slides, and a T-Rex skeleton named Stan.'
   },
   {
     company: 'Meta / Facebook',
-    city: 'Menlo Park', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Menlo Park', country: 'United States', flag: 'CA',
     aliases: ['meta', 'facebook', 'instagram', 'whatsapp'],
     hint: 'Facebook, Instagram, WhatsApp — all the same company.',
     fact: 'Facebook\'s original address was <span>1 Hacker Way</span>, Menlo Park. Meta rebranded in 2021 to focus on the metaverse, which hasn\'t quite taken off yet.'
   },
   {
     company: 'Microsoft',
-    city: 'Redmond', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Redmond', country: 'United States', flag: 'WA',
     aliases: ['microsoft'],
     hint: 'Windows. Xbox. Office. The company you pass on the way to school.',
     fact: 'Microsoft was founded in <span>Albuquerque, New Mexico</span> in 1975 before moving to Redmond. Bill Gates used to do backflips over office chairs to impress employees.'
   },
   {
     company: 'Amazon',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['amazon', 'aws'],
     hint: 'Started selling books. Now sells everything. Including cloud computing.',
     fact: 'Jeff Bezos started Amazon in his <span>garage in Bellevue</span> — yes, Bellevue! — in 1994. He named it Amazon because it started with A and sounded impressively large.'
   },
   {
     company: 'Netflix',
-    city: 'Los Gatos', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Los Gatos', country: 'United States', flag: 'CA',
     aliases: ['netflix'],
     hint: 'The streaming service that killed Blockbuster.',
     fact: 'Netflix offered to sell itself to Blockbuster for <span>$50 million</span> in 2000. Blockbuster said no. Blockbuster no longer exists. Netflix is worth $200 billion.'
   },
   {
     company: 'Twitter / X',
-    city: 'San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Francisco', country: 'United States', flag: 'CA',
     aliases: ['twitter', 'x', 'x corp'],
     hint: 'The bird app. Now just called X.',
     fact: 'Elon Musk bought Twitter for <span>$44 billion</span> in 2022 and renamed it X. The original Twitter bird was named Larry, after NBA legend Larry Bird.'
   },
   {
     company: 'Tesla',
-    city: 'Austin', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Flag_of_Texas.svg/320px-Flag_of_Texas.svg.png',
+    city: 'Austin', country: 'United States', flag: 'TX',
     aliases: ['tesla'],
     hint: 'Electric cars. You might have one of their chargers at home.',
     fact: 'Tesla moved its HQ from Palo Alto to <span>Austin, Texas</span> in 2021. Their Gigafactory Texas is so large it has its own zip code.'
   },
   {
     company: 'SpaceX',
-    city: 'Hawthorne', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Hawthorne', country: 'United States', flag: 'CA',
     aliases: ['spacex', 'space x'],
     hint: 'Reusable rockets. Starlink. Sending humans to Mars.',
     fact: 'SpaceX\'s first three rocket launches all <span>failed</span>. Musk had money for one more attempt — the fourth succeeded and NASA awarded them a $1.6 billion contract.'
   },
   {
     company: 'Uber',
-    city: 'San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Francisco', country: 'United States', flag: 'CA',
     aliases: ['uber'],
     hint: 'The app that replaced taxis.',
     fact: 'Uber was founded after the founders <span>couldn\'t get a cab</span> on a snowy night in Paris in 2008. They originally called it UberCab before taxis complained.'
   },
   {
     company: 'Airbnb',
-    city: 'San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Francisco', country: 'United States', flag: 'CA',
     aliases: ['airbnb'],
     hint: 'Rent someone\'s house instead of a hotel.',
     fact: 'Airbnb started when the founders rented out <span>air mattresses</span> in their apartment for a design conference. That\'s where the "air" in Airbnb comes from.'
   },
   {
     company: 'Snapchat',
-    city: 'Santa Monica', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Santa Monica', country: 'United States', flag: 'CA',
     aliases: ['snapchat', 'snap'],
     hint: 'The app with disappearing photos and dog face filters.',
     fact: 'Snapchat turned down a <span>$3 billion</span> acquisition offer from Facebook in 2013. The founders were 23. Instagram Stories was basically Facebook copying them back.'
   },
   {
     company: 'YouTube',
-    city: 'San Bruno', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Bruno', country: 'United States', flag: 'CA',
     aliases: ['youtube'],
     hint: 'The world\'s biggest video platform. You\'ve watched hours of it.',
     fact: 'YouTube\'s first video was called <span>"Me at the zoo"</span> and was 18 seconds long. Google bought YouTube for $1.65 billion in 2006 — 18 months after it was founded.'
   },
   {
     company: 'PayPal',
-    city: 'San Jose', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Jose', country: 'United States', flag: 'CA',
     aliases: ['paypal'],
     hint: 'The original online payment platform.',
     fact: 'PayPal\'s early team became known as the <span>"PayPal Mafia"</span> — alumni went on to found Tesla, LinkedIn, YouTube, Yelp, and Palantir.'
   },
   {
     company: 'LinkedIn',
-    city: 'Sunnyvale', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Sunnyvale', country: 'United States', flag: 'CA',
     aliases: ['linkedin'],
     hint: 'The professional social network. For job hunting and cringe posts.',
     fact: 'LinkedIn was founded in <span>Reid Hoffman\'s living room</span> in 2002. Microsoft bought it for $26.2 billion in 2016.'
   },
   {
     company: 'Zoom',
-    city: 'San Jose', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Jose', country: 'United States', flag: 'CA',
     aliases: ['zoom'],
     hint: 'The video call app everyone used during COVID.',
     fact: 'Zoom\'s founder Eric Yuan was <span>denied a US visa 8 times</span> before finally getting in. He built Zoom after feeling frustrated with Cisco\'s video tools.'
   },
   {
     company: 'GitHub',
-    city: 'San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Francisco', country: 'United States', flag: 'CA',
     aliases: ['github'],
     hint: 'Where code lives. Your own projects are hosted here.',
     fact: 'GitHub was acquired by <span>Microsoft for $7.5 billion</span> in 2018. It hosts over 100 million repositories worldwide.'
   },
   {
     company: 'Duolingo',
-    city: 'Pittsburgh', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Flag_of_Pennsylvania.svg/320px-Flag_of_Pennsylvania.svg.png',
+    city: 'Pittsburgh', country: 'United States', flag: 'PA',
     aliases: ['duolingo'],
     hint: 'The green owl that guilt-trips you about language lessons.',
     fact: 'Duolingo was founded at <span>Carnegie Mellon University</span> in Pittsburgh. The guilt-trip owl became a meme and they leaned into it hard.'
   },
   {
     company: 'Stripe',
-    city: 'South San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'South San Francisco', country: 'United States', flag: 'CA',
     aliases: ['stripe'],
     hint: 'The payment processing company behind millions of websites.',
     fact: 'Stripe was founded by Irish brothers <span>Patrick and John Collison</span>. Patrick was 22 when it launched. It\'s now valued at over $50 billion.'
   },
   {
     company: 'Cloudflare',
-    city: 'San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Francisco', country: 'United States', flag: 'CA',
     aliases: ['cloudflare'],
     hint: 'They protect websites from attacks and run the 1.1.1.1 DNS.',
     fact: 'Cloudflare uses <span>lava lamps</span> in their lobby to generate random numbers for encryption. The chaotic movement creates truly unpredictable data.'
   },
   {
     company: 'Adobe',
-    city: 'San Jose', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Jose', country: 'United States', flag: 'CA',
     aliases: ['adobe'],
     hint: 'Photoshop. Illustrator. PDF. They invented the PDF.',
     fact: 'Adobe was named after the <span>Adobe Creek</span> behind co-founder John Warnock\'s house. The PDF format they invented is now an international standard.'
   },
   {
     company: 'Figma',
-    city: 'San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Francisco', country: 'United States', flag: 'CA',
     aliases: ['figma'],
     hint: 'The design tool that designers use to make websites and apps.',
     fact: 'Adobe tried to acquire Figma for <span>$20 billion</span> in 2022 — the largest private software acquisition ever attempted. Regulators blocked it in 2023.'
@@ -288,49 +306,49 @@ const COMPANIES = [
   },
   {
     company: 'Disney',
-    city: 'Burbank', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Burbank', country: 'United States', flag: 'CA',
     aliases: ['disney', 'walt disney'],
     hint: 'Mickey Mouse. Star Wars. Marvel. The happiest place on Earth.',
     fact: 'Walt Disney was <span>fired from a newspaper</span> for "lacking imagination." Mickey Mouse\'s original name was Mortimer — Walt\'s wife convinced him to change it.'
   },
   {
     company: 'McDonald\'s',
-    city: 'Chicago', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_Illinois.svg/320px-Flag_of_Illinois.svg.png',
+    city: 'Chicago', country: 'United States', flag: 'IL',
     aliases: ["mcdonald's", 'mcdonalds', 'mcd'],
     hint: 'The golden arches. Billions served.',
     fact: 'McDonald\'s is the world\'s largest <span>toy distributor</span> — they hand out more toys than any toy company thanks to Happy Meals.'
   },
   {
     company: 'Starbucks',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['starbucks'],
     hint: 'The coffee chain on every corner.',
     fact: 'Starbucks was named after a character in <span>Moby Dick</span>. The original logo was a topless mermaid — it got toned down over the years.'
   },
   {
     company: 'Nike',
-    city: 'Beaverton', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Flag_of_Oregon.svg/320px-Flag_of_Oregon.svg.png',
+    city: 'Beaverton', country: 'United States', flag: 'OR',
     aliases: ['nike'],
     hint: 'Just Do It. The swoosh.',
     fact: 'Nike was originally called <span>Blue Ribbon Sports</span>. The iconic swoosh logo was designed by a student for $35. She later received Nike stock worth millions.'
   },
   {
     company: 'Boeing',
-    city: 'Arlington', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Flag_of_Virginia.svg/320px-Flag_of_Virginia.svg.png',
+    city: 'Arlington', country: 'United States', flag: 'VA',
     aliases: ['boeing'],
     hint: 'The plane you flew on was probably made by them.',
     fact: 'Boeing was founded in <span>Seattle in 1916</span>. They controversially moved their HQ to Chicago in 2001, then to Arlington, Virginia in 2022.'
   },
   {
     company: 'Eddie Bauer',
-    city: 'Bellevue', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Bellevue', country: 'United States', flag: 'WA',
     aliases: ['eddie bauer'],
     hint: 'The outdoor clothing brand. Fleeces, parkas, hiking gear.',
     fact: 'Eddie Bauer invented the <span>modern quilted down jacket</span> in 1936 after nearly dying of hypothermia on a fishing trip. The company is now headquartered in Bellevue, WA.'
   },
   {
     company: 'Holland America Line',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['holland america', 'holland america line'],
     hint: 'The cruise line you see everywhere in Alaska.',
     fact: 'Holland America Line has been operating since <span>1873</span> — originally carrying immigrants from Europe to America. Now based in Seattle, they run a huge chunk of Alaska cruise traffic.'
@@ -338,49 +356,49 @@ const COMPANIES = [
   // ── Retail & Airlines ──
   {
     company: 'Walmart',
-    city: 'Bentonville', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Flag_of_Arkansas.svg/320px-Flag_of_Arkansas.svg.png',
+    city: 'Bentonville', country: 'United States', flag: 'AR',
     aliases: ['walmart'],
     hint: 'The world\'s largest retailer. Yellow smiley face.',
     fact: 'Walmart is the <span>world\'s largest company by revenue</span> and employs 2.3 million people — more than the population of some countries. Founded by Sam Walton in Arkansas in 1962.'
   },
   {
     company: 'Target',
-    city: 'Minneapolis', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Flag_of_Minnesota.svg/320px-Flag_of_Minnesota.svg.png',
+    city: 'Minneapolis', country: 'United States', flag: 'MN',
     aliases: ['target'],
     hint: 'The bullseye store. Walmart\'s cooler cousin.',
     fact: 'Target\'s mascot dog <span>Bullseye</span> is a Bull Terrier with a painted target on her eye. The store originally operated as Dayton\'s department store before rebranding as Target in 1962.'
   },
   {
     company: 'Trader Joe\'s',
-    city: 'Monrovia', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Monrovia', country: 'United States', flag: 'CA',
     aliases: ["trader joe's", 'trader joes'],
     hint: 'The quirky grocery store with the Hawaiian shirts and cheap wine.',
     fact: 'Trader Joe\'s is secretly owned by the <span>Aldi Nord family</span> — the same German billionaires behind Aldi. They keep it very quiet. The stores have no self-checkout on purpose.'
   },
   {
     company: 'American Airlines',
-    city: 'Fort Worth', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Flag_of_Texas.svg/320px-Flag_of_Texas.svg.png',
+    city: 'Fort Worth', country: 'United States', flag: 'TX',
     aliases: ['american airlines', 'american', 'aa'],
     hint: 'One of the big three US airlines. Red, white, and blue.',
     fact: 'American Airlines is the <span>world\'s largest airline</span> by fleet size and passengers. Their HQ moved from New York to Fort Worth, Texas after their merger with US Airways in 2013.'
   },
   {
     company: 'Delta Air Lines',
-    city: 'Atlanta', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Georgia_%28U.S._state%29.svg/320px-Flag_of_Georgia_%28U.S._state%29.svg.png',
+    city: 'Atlanta', country: 'United States', flag: 'GA',
     aliases: ['delta', 'delta airlines', 'delta air lines'],
     hint: 'The airline that dominates Atlanta\'s huge airport.',
     fact: 'Hartsfield-Jackson Atlanta International is the <span>world\'s busiest airport</span> and Delta\'s hub. Delta started as a crop-dusting service in Louisiana in 1924.'
   },
   {
     company: 'United Airlines',
-    city: 'Chicago', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_Illinois.svg/320px-Flag_of_Illinois.svg.png',
+    city: 'Chicago', country: 'United States', flag: 'IL',
     aliases: ['united', 'united airlines'],
     hint: 'One of the big three US airlines. Hub at O\'Hare.',
     fact: 'United Airlines was the first airline to fly the <span>Boeing 747</span> commercially in 1970. Their Chicago HQ puts them right next to one of the world\'s busiest hub airports.'
   },
   {
     company: 'JetBlue',
-    city: 'Long Island City', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Flag_of_New_York.svg/320px-Flag_of_New_York.svg.png',
+    city: 'Long Island City', country: 'United States', flag: 'NY',
     aliases: ['jetblue', 'jet blue'],
     hint: 'The budget airline with the blue tail and free snacks.',
     fact: 'JetBlue was founded in <span>1998</span> and was considered a "fun" airline disruptor — they offered free TV screens and snacks when competitors charged for everything. HQ is in Queens, New York.'
@@ -402,133 +420,133 @@ const COMPANIES = [
   // ── Gaming ──
   {
     company: 'Costco',
-    city: 'Issaquah', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Issaquah', country: 'United States', flag: 'WA',
     aliases: ['costco', 'costco wholesale'],
     hint: 'The giant warehouse store. You need a membership card.',
     fact: 'Costco is headquartered in <span>Issaquah, WA</span> — same city as you might know from living nearby. They sell more wine than any other retailer in the US.'
   },
   {
     company: 'T-Mobile',
-    city: 'Bellevue', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Bellevue', country: 'United States', flag: 'WA',
     aliases: ['t-mobile', 'tmobile'],
     hint: 'The pink phone carrier. "Un-carrier."',
     fact: 'T-Mobile US is headquartered in <span>Bellevue, WA</span> and merged with Sprint in 2020. Their magenta branding was chosen because all the other carriers had taken red, blue, and yellow.'
   },
   {
     company: 'Nordstrom',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['nordstrom'],
     hint: 'The upscale department store famous for its customer service.',
     fact: 'Nordstrom started in <span>1901 as a shoe store</span> in Seattle. Legend has it they once accepted a tire return even though they don\'t sell tires — just to keep the customer happy.'
   },
   {
     company: 'Zillow',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['zillow'],
     hint: 'The website where you look up how much houses cost.',
     fact: 'Zillow was founded in <span>2006 by ex-Microsoft executives</span>. They famously tried buying and flipping houses with an algorithm — it failed spectacularly, losing $500M+ in 2021.'
   },
   {
     company: 'Expedia',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['expedia'],
     hint: 'The travel booking website. Hotels, flights, all in one.',
     fact: 'Expedia started as a division of <span>Microsoft</span> in 1996 before spinning off. They moved their HQ from Bellevue to a waterfront campus in Seattle in 2019.'
   },
   {
     company: 'REI',
-    city: 'Kent', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Kent', country: 'United States', flag: 'WA',
     aliases: ['rei', 'rei co-op'],
     hint: 'The outdoor gear store. Hiking, camping, kayaking.',
     fact: 'REI is a <span>consumer cooperative</span> — members own it. It was founded in Seattle in 1938 by 23 mountain climbers who wanted quality gear at reasonable prices.'
   },
   {
     company: 'Blue Origin',
-    city: 'Kent', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Kent', country: 'United States', flag: 'WA',
     aliases: ['blue origin'],
     hint: 'Jeff Bezos\'s rocket company. SpaceX\'s rival.',
     fact: 'Blue Origin was founded by Jeff Bezos in <span>2000</span> — four years before SpaceX. Their motto is "Gradatim Ferociter" meaning "Step by Step, Ferociously." They\'re based in Kent, WA.'
   },
   {
     company: 'PACCAR',
-    city: 'Bellevue', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Bellevue', country: 'United States', flag: 'WA',
     aliases: ['paccar'],
     hint: 'They make Kenworth and Peterbilt trucks. Based in Bellevue.',
     fact: 'PACCAR is headquartered in <span>Bellevue, WA</span> and makes Kenworth and Peterbilt — two of the most iconic big rig truck brands. They\'re one of the most profitable truck manufacturers globally.'
   },
   {
     company: 'Redfin',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['redfin'],
     hint: 'The real estate website that also acts as your agent.',
     fact: 'Redfin was founded in <span>Seattle in 2004</span> and disrupted real estate by offering lower commissions. The name was chosen randomly from a list of available domain names.'
   },
   {
     company: 'Valve',
-    city: 'Bellevue', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Bellevue', country: 'United States', flag: 'WA',
     aliases: ['valve', 'steam', 'valve corporation'],
     hint: 'They make Steam — the app store for PC games. Half-Life. Portal.',
     fact: 'Valve is privately owned by <span>Gabe Newell</span> who was a Microsoft employee before founding it. Despite being one of the most valuable game companies, they\'ve never gone public.'
   },
   {
     company: 'Alaska Airlines',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['alaska airlines', 'alaska air'],
     hint: 'The airline you probably fly on most if you live in the Pacific Northwest.',
     fact: 'Alaska Airlines is headquartered in <span>Seattle</span> and is the dominant carrier at Sea-Tac airport. Despite the name, they fly everywhere — not just Alaska.'
   },
   {
     company: 'Weyerhaeuser',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['weyerhaeuser', 'weyco'],
     hint: 'The giant timber and forest products company. They own millions of acres of forest.',
     fact: 'Weyerhaeuser owns or manages over <span>11 million acres</span> of forest in the US and is one of the world\'s largest private owners of timberlands. Founded in Tacoma in 1900.'
   },
   {
     company: 'Funko',
-    city: 'Everett', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Everett', country: 'United States', flag: 'WA',
     aliases: ['funko', 'funko pop'],
     hint: 'They make those big-headed vinyl figures of every character ever.',
     fact: 'Funko Pop figures were nearly discontinued in <span>2005</span> when the company was about to go bankrupt. A new owner took over and turned them into a billion-dollar collectibles empire.'
   },
   {
     company: 'Innersloth',
-    city: 'Redmond', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Redmond', country: 'United States', flag: 'WA',
     aliases: ['innersloth', 'among us'],
     hint: 'They made Among Us — the game where you find the impostor.',
     fact: 'Among Us was made by just <span>3 people</span> at Innersloth in Redmond, WA. It launched in 2018 to almost no attention, then went viral in 2020 during COVID with 500 million players.'
   },
   {
     company: 'Jones Soda',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['jones soda', 'jones'],
     hint: 'The funky soda brand with customer photos on the labels.',
     fact: 'Jones Soda lets <span>fans submit photos</span> for their bottle labels. They\'ve made flavors like Turkey & Gravy, Pumpkin Pie, and Candy Corn soda — mostly as holiday jokes.'
   },
   {
     company: 'Getty Images',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['getty images', 'getty'],
     hint: 'The stock photo company. That watermark on images you can\'t use.',
     fact: 'Getty Images has a library of over <span>500 million</span> photos and videos. Their watermarked images appear on roughly 1.5 billion screens every day worldwide.'
   },
   {
     company: 'MOD Pizza',
-    city: 'Seattle', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Seattle', country: 'United States', flag: 'WA',
     aliases: ['mod pizza', 'mod'],
     hint: 'The build-your-own pizza chain. Fast casual.',
     fact: 'MOD Pizza was founded in <span>Seattle in 2008</span> and became one of the fastest-growing restaurant chains in US history. MOD stands for "Made on Demand."'
   },
   {
     company: 'Zumiez',
-    city: 'Lynnwood', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Lynnwood', country: 'United States', flag: 'WA',
     aliases: ['zumiez'],
     hint: 'The skate/snow/surf clothing store in the mall.',
     fact: 'Zumiez was founded in <span>1978 in Seattle</span> as a small surf shop. It\'s now a publicly traded company with over 700 stores across the US, Canada, and Europe.'
   },
   {
     company: 'Papa Murphy\'s',
-    city: 'Vancouver', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Vancouver', country: 'United States', flag: 'WA',
     aliases: ["papa murphy's", 'papa murphys'],
     hint: 'The take-and-bake pizza chain. You cook it yourself at home.',
     fact: 'Papa Murphy\'s is the largest <span>take-and-bake pizza</span> chain in the US. Because you cook it yourself, they don\'t need commercial ovens — which keeps costs low.'
@@ -549,28 +567,28 @@ const COMPANIES = [
   },
   {
     company: 'Pokémon Company',
-    city: 'Bellevue', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Washington.svg/320px-Flag_of_Washington.svg.png',
+    city: 'Bellevue', country: 'United States', flag: 'WA',
     aliases: ['pokemon', 'pokémon', 'the pokemon company', 'pokemon company'],
     hint: 'You might have seen their building on your way somewhere.',
     fact: 'The Pokémon Company International has been in <span>Bellevue, WA</span> since 2009, right next door to Microsoft in Redmond. Gotta catch \'em all, locally.'
   },
   {
     company: 'Roblox',
-    city: 'San Mateo', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Mateo', country: 'United States', flag: 'CA',
     aliases: ['roblox'],
     hint: 'The game platform where you build games. Popular with younger kids.',
     fact: 'Roblox was founded in <span>2004</span> but didn\'t take off until 2016. During COVID lockdowns it exploded — kids were basically living inside it.'
   },
   {
     company: 'Discord',
-    city: 'San Francisco', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'San Francisco', country: 'United States', flag: 'CA',
     aliases: ['discord'],
     hint: 'Voice chat for gamers. Now used by everyone.',
     fact: 'Discord was originally built for a <span>game called Fates Forever</span> that failed. The team pivoted to focus on the communication tool and it took off.'
   },
   {
     company: 'Epic Games',
-    city: 'Cary', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Flag_of_North_Carolina.svg/320px-Flag_of_North_Carolina.svg.png',
+    city: 'Cary', country: 'United States', flag: 'NC',
     aliases: ['epic', 'epic games', 'fortnite'],
     hint: 'Fortnite. Unreal Engine. The company suing Apple.',
     fact: 'Epic Games is based in <span>Cary, North Carolina</span> — not Silicon Valley. Founder Tim Sweeney still owns over 50% of the company and lives on a large nature preserve he\'s been buying up.'
@@ -654,7 +672,7 @@ const COMPANIES = [
   },
   {
     company: 'NVIDIA',
-    city: 'Santa Clara', country: 'United States', flag: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Flag_of_California.svg/320px-Flag_of_California.svg.png',
+    city: 'Santa Clara', country: 'United States', flag: 'CA',
     aliases: ['nvidia', 'nvda'],
     hint: 'They make the GPUs powering AI and gaming. The most valuable chip company.',
     fact: 'NVIDIA\'s CEO Jensen Huang founded the company in <span>a Denny\'s diner booth</span> in 1993. He still wears a leather jacket to every presentation.'
@@ -708,11 +726,12 @@ function buildProgress() {
 function loadQuestion() {
   answered = false;
   const q = questions[current];
-  document.getElementById('flagEl').textContent = q.flag;
-  if (q.flag.startsWith('http')) {
-    document.getElementById('flagEl').innerHTML = `<img src="${q.flag}" alt="flag" />`;
+  const flagEl = document.getElementById('flagEl');
+  const stateNames = {WA:'Washington',CA:'California',TX:'Texas',MN:'Minnesota',AR:'Arkansas',NY:'New York',IL:'Illinois',GA:'Georgia',OR:'Oregon',NC:'North Carolina',VA:'Virginia',PA:'Pennsylvania'};
+  if (stateNames[q.flag]) {
+    flagEl.innerHTML = `<span class="state-badge state-${q.flag}">${stateNames[q.flag]}</span>`;
   } else {
-    document.getElementById('flagEl').textContent = q.flag;
+    flagEl.textContent = q.flag;
   }
   document.getElementById('cityEl').textContent = q.city;
   document.getElementById('countryEl').textContent = q.country;
