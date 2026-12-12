@@ -193,7 +193,281 @@ const COMPANIES = [
     hint: 'They make Steam. Half-Life. Portal. And live near you.',
     fact: 'Valve is privately owned by <span>Gabe Newell</span> who was a Microsoft employee before founding it. Despite being one of the most valuable game companies, they\'ve never gone public.'
   },
+  {
+    company: 'Apple',
+    city: 'Cupertino', country: 'United States', flag: '🇺🇸',
+    aliases: ['apple'],
+    hint: 'iPhone. Mac. iPad. The most valuable company in history.',
+    fact: 'Apple was founded in a <span>garage in Los Altos</span> in 1976. The Apple Park "spaceship" campus in Cupertino cost $5 billion to build and holds 12,000 employees.'
+  },
+  {
+    company: 'Google',
+    city: 'Mountain View', country: 'United States', flag: '🇺🇸',
+    aliases: ['google', 'alphabet'],
+    hint: 'You probably used them today. And yesterday. And every day.',
+    fact: 'Google\'s name came from <span>"googol"</span> — the number 1 followed by 100 zeros. The Googleplex campus has bikes, slides, and a T-Rex skeleton named Stan.'
+  },
+  {
+    company: 'Meta / Facebook',
+    city: 'Menlo Park', country: 'United States', flag: '🇺🇸',
+    aliases: ['meta', 'facebook', 'instagram', 'whatsapp'],
+    hint: 'Facebook, Instagram, WhatsApp — all the same company.',
+    fact: 'Facebook\'s original address was <span>1 Hacker Way</span>, Menlo Park. Meta rebranded in 2021 to focus on the metaverse, which hasn\'t quite taken off yet.'
+  },
+  {
+    company: 'Microsoft',
+    city: 'Redmond', country: 'United States', flag: '🇺🇸',
+    aliases: ['microsoft'],
+    hint: 'Windows. Xbox. The company that owns Minecraft.',
+    fact: 'Microsoft was founded by Bill Gates and Paul Allen in <span>Albuquerque, New Mexico</span> in 1975 before moving to Redmond. Gates used to do backflips over office chairs to impress employees.'
+  },
+  {
+    company: 'Amazon',
+    city: 'Seattle', country: 'United States', flag: '🇺🇸',
+    aliases: ['amazon', 'aws', 'amazon web services'],
+    hint: 'Started selling books. Now sells everything. Including cloud computing.',
+    fact: 'Jeff Bezos started Amazon in his <span>garage in Bellevue</span> — yes, Bellevue! — in 1994. He named it Amazon because it started with A and sounded big.'
+  },
+  {
+    company: 'Netflix',
+    city: 'Los Gatos', country: 'United States', flag: '🇺🇸',
+    aliases: ['netflix'],
+    hint: 'The reason "Netflix and chill" became a phrase.',
+    fact: 'Netflix started as a <span>DVD-by-mail</span> service in 1997. They offered to sell themselves to Blockbuster for $50 million in 2000. Blockbuster said no. Blockbuster no longer exists.'
+  },
+  {
+    company: 'Twitter / X',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['twitter', 'x', 'x corp'],
+    hint: 'The bird app. Now just called X.',
+    fact: 'Elon Musk bought Twitter for <span>$44 billion</span> in 2022 and renamed it X. The original Twitter bird logo was named Larry, after NBA legend Larry Bird.'
+  },
+  {
+    company: 'Uber',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['uber'],
+    hint: 'The app that replaced taxis.',
+    fact: 'Uber was founded after the founders <span>couldn\'t get a cab</span> on a snowy night in Paris in 2008. They originally called it UberCab before taxis complained.'
+  },
+  {
+    company: 'Airbnb',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['airbnb'],
+    hint: 'Rent someone\'s house instead of a hotel.',
+    fact: 'Airbnb started when the founders rented out <span>air mattresses</span> in their apartment to attendees of a design conference. That\'s where the "air" in Airbnb comes from.'
+  },
+  {
+    company: 'Snapchat',
+    city: 'Santa Monica', country: 'United States', flag: '🇺🇸',
+    aliases: ['snapchat', 'snap'],
+    hint: 'The app with disappearing photos and dog face filters.',
+    fact: 'Snapchat turned down a <span>$3 billion</span> acquisition offer from Facebook in 2013. The founders were 23 at the time. Instagram Stories was basically Facebook copying them back.'
+  },
+  {
+    company: 'TikTok / ByteDance',
+    city: 'Beijing', country: 'China', flag: '🇨🇳',
+    aliases: ['tiktok', 'bytedance', 'tik tok'],
+    hint: 'The short video app your parents think is bad for you.',
+    fact: 'ByteDance founder Zhang Yiming built TikTok\'s algorithm so well that it works for <span>any language and culture</span> without needing local knowledge — that\'s why it spread globally so fast.'
+  },
+  {
+    company: 'Alibaba',
+    city: 'Hangzhou', country: 'China', flag: '🇨🇳',
+    aliases: ['alibaba'],
+    hint: 'China\'s Amazon. Founded by a former English teacher.',
+    fact: 'Jack Ma was rejected from <span>Harvard 10 times</span> and failed his college entrance exam twice before founding Alibaba in his apartment in 1999.'
+  },
+  {
+    company: 'Toyota',
+    city: 'Toyota City', country: 'Japan', flag: '🇯🇵',
+    aliases: ['toyota'],
+    hint: 'The world\'s biggest car company. The city is literally named after them.',
+    fact: 'Toyota City in Japan was renamed from Koromo to <span>Toyota City</span> in 1959 as the company grew to dominate the local economy. The whole city basically exists for one company.'
+  },
+  {
+    company: 'Adidas',
+    city: 'Herzogenaurach', country: 'Germany', flag: '🇩🇪',
+    aliases: ['adidas'],
+    hint: 'Three stripes. Big competitor to Nike.',
+    fact: 'Adidas and Puma were both founded in the same tiny German town by <span>two brothers</span> — Adolf and Rudolf Dassler — after a family feud split their original company in 1949.'
+  },
+  {
+    company: 'Puma',
+    city: 'Herzogenaurach', country: 'Germany', flag: '🇩🇪',
+    aliases: ['puma'],
+    hint: 'Same city as Adidas. Literally across the river from them.',
+    fact: 'The town of Herzogenaurach was split into <span>Adidas people and Puma people</span> for decades — different shops, different churches, different sides of town. Workers even looked at each other\'s shoes before talking.'
+  },
+  {
+    company: 'Dyson',
+    city: 'Singapore', country: 'Singapore', flag: '🇸🇬',
+    aliases: ['dyson'],
+    hint: 'The fancy vacuum cleaner with the ball. Also makes hair dryers.',
+    fact: 'James Dyson made <span>5,127 prototypes</span> before his bagless vacuum worked. He moved the company HQ from the UK to Singapore in 2019, partly for tax reasons.'
+  },
+  {
+    company: 'Roblox',
+    city: 'San Mateo', country: 'United States', flag: '🇺🇸',
+    aliases: ['roblox'],
+    hint: 'The game platform where you build games. Popular with younger kids.',
+    fact: 'Roblox was founded in <span>2004</span> but didn\'t take off until around 2016. During COVID lockdowns it exploded — kids were basically living in it.'
+  },
+  {
+    company: 'Epic Games',
+    city: 'Cary', country: 'United States', flag: '🇺🇸',
+    aliases: ['epic', 'epic games', 'fortnite'],
+    hint: 'Fortnite. Unreal Engine. The company suing Apple.',
+    fact: 'Epic Games is based in <span>Cary, North Carolina</span> — not Silicon Valley. Founder Tim Sweeney still owns over 50% of the company and lives on a large nature preserve he\'s been buying up.'
+  },
+  {
+    company: 'Rockstar Games',
+    city: 'New York', country: 'United States', flag: '🇺🇸',
+    aliases: ['rockstar', 'rockstar games', 'gta', 'grand theft auto'],
+    hint: 'GTA. Red Dead Redemption. The most expensive games ever made.',
+    fact: 'GTA V cost over <span>$265 million</span> to make and has earned over $8 billion — making it one of the most profitable entertainment products ever created.'
+  },
+  {
+    company: 'Blizzard Entertainment',
+    city: 'Irvine', country: 'United States', flag: '🇺🇸',
+    aliases: ['blizzard', 'blizzard entertainment', 'warcraft', 'overwatch'],
+    hint: 'World of Warcraft. Overwatch. Diablo.',
+    fact: 'Blizzard was originally called <span>Silicon & Synapse</span> and made games for other companies before creating their own hits. They changed the name to Blizzard in 1994.'
+  },
+  {
+    company: 'Riot Games',
+    city: 'Los Angeles', country: 'United States', flag: '🇺🇸',
+    aliases: ['riot', 'riot games', 'league of legends', 'valorant'],
+    hint: 'League of Legends. Valorant. Bought by Tencent.',
+    fact: 'Riot Games was founded by two college friends who just wanted to make a better multiplayer game. <span>Tencent</span> bought 100% of the company in 2015 for an undisclosed amount.'
+  },
+  {
+    company: 'Tencent',
+    city: 'Shenzhen', country: 'China', flag: '🇨🇳',
+    aliases: ['tencent'],
+    hint: 'The Chinese company that owns a piece of almost every major game company.',
+    fact: 'Tencent owns stakes in <span>Riot Games, Epic Games, Activision Blizzard, Ubisoft</span> and dozens more. WeChat, their messaging app, has over 1.3 billion users.'
+  },
+  {
+    company: 'Ubisoft',
+    city: 'Montreuil', country: 'France', flag: '🇫🇷',
+    aliases: ['ubisoft'],
+    hint: 'Assassin\'s Creed. Far Cry. Rainbow Six.',
+    fact: 'Ubisoft was founded by <span>five brothers</span> — the Guillemot family — in Brittany, France in 1986. It\'s one of the few major game companies still run by its founding family.'
+  },
+  {
+    company: 'NVIDIA',
+    city: 'Santa Clara', country: 'United States', flag: '🇺🇸',
+    aliases: ['nvidia', 'nvda'],
+    hint: 'They make the GPUs that power AI and gaming. Currently the most valuable chip company.',
+    fact: 'NVIDIA\'s CEO Jensen Huang founded the company in <span>a Denny\'s diner booth</span> in 1993. He still wears a leather jacket to every presentation.'
+  },
+  {
+    company: 'Intel',
+    city: 'Santa Clara', country: 'United States', flag: '🇺🇸',
+    aliases: ['intel'],
+    hint: 'Inside almost every PC for decades. The "Intel Inside" jingle.',
+    fact: 'Intel invented the <span>first commercial microprocessor</span> in 1971 — the 4004. It had 2,300 transistors. Modern chips have 50 billion.'
+  },
+  {
+    company: 'SpaceX',
+    city: 'Hawthorne', country: 'United States', flag: '🇺🇸',
+    aliases: ['spacex', 'space x'],
+    hint: 'Reusable rockets. Starlink. Sending humans to Mars.',
+    fact: 'SpaceX\'s first three rocket launches all <span>failed</span>. Elon Musk had just enough money for one more attempt — the fourth launch succeeded and NASA gave them a $1.6 billion contract.'
+  },
+  {
+    company: 'Adobe',
+    city: 'San Jose', country: 'United States', flag: '🇺🇸',
+    aliases: ['adobe'],
+    hint: 'Photoshop. Illustrator. PDF. They invented the PDF.',
+    fact: 'Adobe was named after the <span>Adobe Creek</span> that ran behind co-founder John Warnock\'s house in Los Altos. The PDF format they invented is now an international standard.'
+  },
+  {
+    company: 'Salesforce',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['salesforce'],
+    hint: 'The tallest building in San Francisco is named after them.',
+    fact: 'The <span>Salesforce Tower</span> at 1,070 feet is the tallest building in San Francisco. Salesforce founder Marc Benioff famously protested when they wanted to put a giant logo on it.'
+  },
+  {
+    company: 'Cloudflare',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['cloudflare'],
+    hint: 'They protect websites from attacks and run the 1.1.1.1 DNS.',
+    fact: 'Cloudflare uses <span>lava lamps</span> in their San Francisco lobby to generate random numbers for encryption. The chaotic movement of the lava creates truly unpredictable data.'
+  },
+  {
+    company: 'GitHub',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['github'],
+    hint: 'Where code lives. Your own projects are hosted here.',
+    fact: 'GitHub was acquired by <span>Microsoft for $7.5 billion</span> in 2018. It hosts over 100 million repositories and is the largest code hosting platform in the world.'
+  },
+  {
+    company: 'Stripe',
+    city: 'South San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['stripe'],
+    hint: 'The payment processing company behind millions of websites.',
+    fact: 'Stripe was founded by Irish brothers <span>Patrick and John Collison</span>. Patrick was 22 when it launched. It\'s now valued at over $50 billion.'
+  },
+  {
+    company: 'Discord',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['discord'],
+    hint: 'Voice chat for gamers. Now used by everyone.',
+    fact: 'Discord was originally built for a <span>game called Fates Forever</span> that failed. The team pivoted to focus on the communication tool and it took off. The game is forgotten.'
+  },
+  {
+    company: 'Duolingo',
+    city: 'Pittsburgh', country: 'United States', flag: '🇺🇸',
+    aliases: ['duolingo'],
+    hint: 'The green owl that guilt-trips you about language lessons.',
+    fact: 'Duolingo was founded at <span>Carnegie Mellon University</span> in Pittsburgh. The guilt-trip owl became a meme and they leaned into it — Duo is now one of the most recognizable mascots in tech.'
+  },
+  {
+    company: 'Zoom',
+    city: 'San Jose', country: 'United States', flag: '🇺🇸',
+    aliases: ['zoom'],
+    hint: 'The video call app everyone used during COVID.',
+    fact: 'Zoom\'s founder Eric Yuan was <span>denied a US visa 8 times</span> before finally getting in. He built Zoom after feeling frustrated with how hard Cisco\'s video tools were to use while working there.'
+  },
+  {
+    company: 'Figma',
+    city: 'San Francisco', country: 'United States', flag: '🇺🇸',
+    aliases: ['figma'],
+    hint: 'The design tool that designers use to make websites and apps.',
+    fact: 'Adobe tried to acquire Figma for <span>$20 billion</span> in 2022 — the largest acquisition of a private software company ever attempted. Regulators blocked it in 2023.'
+  },
+  {
+    company: 'Canva',
+    city: 'Sydney', country: 'Australia', flag: '🇦🇺',
+    aliases: ['canva'],
+    hint: 'The drag-and-drop design tool for people who aren\'t designers.',
+    fact: 'Canva was founded by Melanie Perkins when she was <span>19 years old</span> and pitched it over 100 times before getting funding. It\'s now valued at $26 billion.'
+  },
+  {
+    company: 'Atlassian',
+    city: 'Sydney', country: 'Australia', flag: '🇦🇺',
+    aliases: ['atlassian', 'jira', 'confluence', 'trello'],
+    hint: 'They make Jira — the project management tool developers love to hate.',
+    fact: 'Atlassian was founded by two college friends with a <span>$10,000 credit card loan</span>. They never took venture capital and went public in 2015 at a $5.8 billion valuation.'
+  },
+  {
+    company: 'Supercell',
+    city: 'Helsinki', country: 'Finland', flag: '🇫🇮',
+    aliases: ['supercell', 'clash of clans', 'clash royale', 'brawl stars'],
+    hint: 'Clash of Clans. Clash Royale. Brawl Stars.',
+    fact: 'Supercell has only about <span>300 employees</span> but generates billions in revenue. They celebrate when they kill a game — if a project isn\'t working, they pop champagne and move on.'
+  },
+  {
+    company: 'Rovio',
+    city: 'Espoo', country: 'Finland', flag: '🇫🇮',
+    aliases: ['rovio', 'angry birds'],
+    hint: 'Angry Birds. The mobile game that defined the early smartphone era.',
+    fact: 'Angry Birds was Rovio\'s <span>52nd game</span>. The company was nearly bankrupt before it hit. It became so popular that there\'s a theme park, a movie, and a TV show based on it.'
+  },
 ];
+
 
 let questions = [];
 let current = 0;
