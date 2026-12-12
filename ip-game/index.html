@@ -81,7 +81,7 @@
   <div class="score-bar">
     <div class="score-item">SCORE <span id="scoreVal">0</span></div>
     <div class="score-item">STREAK <span id="streakVal">0</span>🔥</div>
-    <div class="score-item">ROUND <span id="roundVal">1</span>/10</div>
+    <div class="score-item">ROUND <span id="roundVal">1</span>/<span id="totalRounds">?</span></div>
   </div>
 </header>
 
@@ -486,11 +486,12 @@ function shuffle(arr) {
 }
 
 function startGame() {
-  questions = shuffle(COMPANIES).slice(0, 10);
+  questions = shuffle(COMPANIES).slice(0, COMPANIES.length);
   current = 0; score = 0; streak = 0; results = []; answered = false;
   document.getElementById('final').style.display = 'none';
   document.getElementById('game').style.display = 'flex';
   buildProgress();
+  document.getElementById('totalRounds').textContent = questions.length;
   loadQuestion();
 }
 
