@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLASSIFIED — RAVEN NEXUS</title>
+  <style>
+    :root {
+      --bg:      #090b0f;
+      --surface: #0e1117;
+      --border:  #1c2333;
+      --dim:     #2a3a52;
+      --text:    #8a9bb5;
+      --faint:   #3a4a62;
+      --red:     #c0392b;
+      --amber:   #d4870a;
+      --green:   #2ecc71;
+      --mono:    'Courier New', Courier, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px 80px;
+    }
+
+    /* ── Scanlines ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px
+      );
+      pointer-events: none; z-index: 999;
+    }
+
+    /* ── Header ── */
+    .stamp-bar {
+      width: 100%; max-width: 760px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px; margin-bottom: 28px;
+    }
+    .stamp-bar .org  { font-size: 0.68rem; letter-spacing: 0.18em; color: var(--faint); }
+    .stamp-bar .cls-badge {
+      font-size: 0.72rem; letter-spacing: 0.2em; font-weight: bold;
+      color: var(--red); border: 1px solid var(--red);
+      padding: 3px 10px; border-radius: 3px; opacity: 0.7;
+    }
+
+    /* ── Document card ── */
+    .doc {
+      width: 100%; max-width: 760px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px; overflow: hidden;
+    }
+    .doc-header {
+      padding: 22px 28px 18px; border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr auto;
+      gap: 12px; align-items: start;
+    }
+    .doc-title    { font-size: 0.82rem; letter-spacing: 0.14em; color: var(--amber); margin-bottom: 6px; }
+    .doc-ref      { font-size: 0.68rem; color: var(--faint); letter-spacing: 0.08em; }
+    .doc-lock-icon { font-size: 1.8rem; opacity: 0.4; }
+    .doc-meta {
+      padding: 12px 28px; border-bottom: 1px solid var(--border);
+      display: flex; gap: 32px; flex-wrap: wrap;
+    }
+    .meta-item      { font-size: 0.65rem; color: var(--faint); letter-spacing: 0.08em; }
+    .meta-item span { color: var(--text); }
+    .doc-body { padding: 24px 28px; }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 28px; }
+    .section-label {
+      font-size: 0.6rem; letter-spacing: 0.2em; color: var(--faint);
+      margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+
+    /* Redacted bars */
+    .redacted-block { display: flex; flex-direction: column; gap: 7px; }
+    .redacted-line {
+      height: 11px; background: var(--dim); border-radius: 2px; opacity: 0.5;
+      animation: redact-pulse 3s ease-in-out infinite;
+    }
+    @keyframes redact-pulse { 0%,100%{opacity:0.35} 50%{opacity:0.55} }
+    .redacted-line.short { width: 38%; }
+    .redacted-line.med   { width: 65%; }
+    .redacted-line.long  { width: 90%; }
+    .redacted-line.full  { width: 100%; }
+    .redacted-badge {
+      display: inline-block; background: var(--dim); color: var(--red);
+      font-size: 0.6rem; letter-spacing: 0.15em;
+      padding: 2px 8px; border-radius: 2px; margin-top: 8px; opacity: 0.6;
+    }
+
+    /* Lock notice */
+    .lock-notice {
+      padding: 16px 28px;
+      background: rgba(192,57,43,0.06);
+      border-top: 1px solid rgba(192,57,43,0.2);
+      font-size: 0.7rem; color: rgba(192,57,43,0.5);
+      letter-spacing: 0.06em; line-height: 1.7;
+    }
+
+    /* ── Revealed state ── */
+    #revealedDoc { display: none; }
+
+    .cleartext-section { margin-bottom: 24px; }
+    .cleartext-label {
+      font-size: 0.6rem; letter-spacing: 0.2em; color: var(--green);
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(46,204,113,0.15);
+      padding-bottom: 6px; opacity: 0.7;
+    }
+    .cleartext-body {
+      font-size: 0.82rem; color: #c8dcc8;
+      line-height: 1.9; white-space: pre-wrap;
+    }
+    .line-highlight  { color: #7fffb0; font-weight: bold; }
+    .line-subheading { color: #a0c0d0; }
+    .line-dim        { color: #5a7a7a; }
+
+    .unlock-strip {
+      padding: 12px 28px;
+      background: rgba(46,204,113,0.06);
+      border-top: 1px solid rgba(46,204,113,0.2);
+      font-size: 0.68rem; color: rgba(46,204,113,0.6);
+      letter-spacing: 0.1em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .unlock-strip::before {
+      content: '●'; color: var(--green);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 32px; font-size: 0.6rem;
+      color: var(--dim); letter-spacing: 0.12em;
+      text-align: center; line-height: 2;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeInUp 0.6s ease forwards; }
+
+    /* ── Failed shake ── */
+    @keyframes shake {
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-6px)}
+      40%{transform:translateX(6px)}
+      60%{transform:translateX(-4px)}
+      80%{transform:translateX(4px)}
+    }
+    .shake { animation: shake 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<div class="stamp-bar">
+  <div class="org">RAVEN NEXUS // SIGNALS INTELLIGENCE</div>
+  <div class="cls-badge">TOP SECRET</div>
+</div>
+
+<!-- ════════════════════════
+     LOCKED DOCUMENT
+═════════════════════════ -->
+<div class="doc" id="lockedDoc">
+  <div class="doc-header">
+    <div>
+      <div class="doc-title">OPERATION: MIDNIGHT CURRENT</div>
+      <div class="doc-ref">REF: RN-SIG-2026-0047 &nbsp;·&nbsp; EYES ONLY &nbsp;·&nbsp; NO FOREIGN DISSEMINATION</div>
+    </div>
+    <div class="doc-lock-icon">🔒</div>
+  </div>
+  <div class="doc-meta">
+    <div class="meta-item">CLASSIFICATION &nbsp;<span>TS//SCI</span></div>
+    <div class="meta-item">ORIGINATOR &nbsp;<span>RAVEN-01</span></div>
+    <div class="meta-item">DATE &nbsp;<span id="metaDate">——</span></div>
+    <div class="meta-item">ACCESS &nbsp;<span>RESTRICTED</span></div>
+  </div>
+  <div class="doc-body">
+    <div class="section">
+      <div class="section-label">1. EXECUTIVE SUMMARY</div>
+      <div class="redacted-block">
+        <div class="redacted-line full"></div>
+        <div class="redacted-line full"></div>
+        <div class="redacted-line med"></div>
+      </div>
+      <div class="redacted-badge">[ REDACTED — CLEARANCE REQUIRED ]</div>
+    </div>
+    <div class="section">
+      <div class="section-label">2. OPERATIONAL DETAILS</div>
+      <div class="redacted-block">
+        <div class="redacted-line full"></div>
+        <div class="redacted-line long"></div>
+        <div class="redacted-line full"></div>
+        <div class="redacted-line short"></div>
+        <div class="redacted-line full"></div>
+        <div class="redacted-line med"></div>
+      </div>
+      <div class="redacted-badge">[ REDACTED — CLEARANCE REQUIRED ]</div>
+    </div>
+    <div class="section">
+      <div class="section-label">3. ASSETS &amp; PERSONNEL</div>
+      <div class="redacted-block">
+        <div class="redacted-line med"></div>
+        <div class="redacted-line long"></div>
+        <div class="redacted-line full"></div>
+        <div class="redacted-line short"></div>
+      </div>
+      <div class="redacted-badge">[ REDACTED — CLEARANCE REQUIRED ]</div>
+    </div>
+    <div class="section">
+      <div class="section-label">4. TIMELINE &amp; OBJECTIVES</div>
+      <div class="redacted-block">
+        <div class="redacted-line full"></div>
+        <div class="redacted-line long"></div>
+        <div class="redacted-line med"></div>
+        <div class="redacted-line full"></div>
+        <div class="redacted-line short"></div>
+      </div>
+      <div class="redacted-badge">[ REDACTED — CLEARANCE REQUIRED ]</div>
+    </div>
+  </div>
+  <div class="lock-notice" id="lockNotice">
+    ⚠ THIS DOCUMENT IS ENCRYPTED AND REQUIRES OPERATOR AUTHENTICATION<br>
+    UNAUTHORIZED ACCESS ATTEMPTS ARE LOGGED AND REPORTED TO RAVEN NEXUS COMMAND<br>
+    FOR ACCESS: OPEN BROWSER CONSOLE AND RUN: <strong style="color:rgba(212,135,10,0.7)">unlock("passphrase")</strong>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     REVEALED DOCUMENT
+═════════════════════════ -->
+<div class="doc fade-in" id="revealedDoc">
+  <div class="doc-header">
+    <div>
+      <div class="doc-title" style="color:var(--green);opacity:0.85;">OPERATION: MIDNIGHT CURRENT</div>
+      <div class="doc-ref">REF: RN-SIG-2026-0047 &nbsp;·&nbsp; DECRYPTED &nbsp;·&nbsp; AUTHENTICATED</div>
+    </div>
+    <div class="doc-lock-icon" style="opacity:1;">🔓</div>
+  </div>
+  <div class="doc-meta">
+    <div class="meta-item">CLASSIFICATION &nbsp;<span style="color:var(--green)">DECRYPTED</span></div>
+    <div class="meta-item">ORIGINATOR &nbsp;<span>RAVEN-01</span></div>
+    <div class="meta-item">DATE &nbsp;<span id="revDate">——</span></div>
+    <div class="meta-item">SESSION &nbsp;<span style="color:var(--green)">ACTIVE</span></div>
+  </div>
+  <div class="doc-body" id="revBody"></div>
+  <div class="unlock-strip">
+    AUTHENTICATED &nbsp;·&nbsp; DOCUMENT DECRYPTED &nbsp;·&nbsp; SESSION EXPIRES ON CLOSE
+  </div>
+</div>
+
+<div class="footer">
+  RAVEN NEXUS SIGNALS INTELLIGENCE &nbsp;·&nbsp; ALL ACCESS ATTEMPTS LOGGED<br>
+  THIS DOCUMENT IS VALID FOR CURRENT SESSION ONLY — DO NOT SCREENSHOT OR DISTRIBUTE
+</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════════
+//  HARDCODED SECRET DOCUMENT
+//  This plaintext is AES-256-GCM encrypted at runtime on first load
+//  using a key derived (PBKDF2) from the passphrase below.
+//  The ciphertext is cached in localStorage so decryption is fast.
+//  The passphrase is XOR-obfuscated to keep it out of plain sight.
+// ═══════════════════════════════════════════════════════════════════
+
+// XOR mask (cycling over passphrase bytes)
+const _M = [0x4E,0x61,0x74,0x65,0x52,0x61,0x76,0x65,
+            0x6E,0x4E,0x65,0x78,0x75,0x73,0x32,0x30,
+            0x32,0x36,0x21,0x00];
+
+// Passphrase = "BaNaNaNaNa", XOR'd with _M, split three ways
+const _P1 = [0x0C,0x00,0x3A];
+const _P2 = [0x04,0x1C,0x00];
+const _P3 = [0x38,0x04,0x20,0x2F];
+
+function _getPass() {
+  const raw = [..._P1, ..._P2, ..._P3];
+  return raw.map((b, i) => b ^ _M[i % _M.length])
+            .reduce((s, c) => s + String.fromCharCode(c), '');
+}
+
+// Fixed salt for PBKDF2 (not a secret)
+const SALT = new Uint8Array([
+  0x52,0x61,0x76,0x65,0x6E,0x4E,0x65,0x78,
+  0x75,0x73,0x32,0x30,0x32,0x36
+]); // "RavenNexus2026"
+
+const LS_KEY = 'rn_op_midnight_current';
+
+// ── The secret document content ──
+// Edit this to change what gets revealed.
+const SECRET = `OPERATION: MIDNIGHT CURRENT
+CLASSIFICATION: TOP SECRET // SCI
+ORIGINATOR: RAVEN-01 (NATE)
+DATE: 07 NOV 2026
+
+1. EXECUTIVE SUMMARY
+MIDNIGHT CURRENT is a short-range signals intelligence operation
+targeting anomalous RF transmissions detected on the 433 MHz band
+originating from grid sector ECHO-7. Objective: identify the source,
+characterize the signal, and determine if hostile intent is present.
+
+2. OPERATIONAL DETAILS
+
+PHASE 1 — DETECTION
+  - SDR sweep of 400-500 MHz conducted 03 NOV 2026
+  - Anomalous burst pattern detected: 433.92 MHz, OOK modulated
+  - Signal strength: -62 dBm at 80m range
+  - Repetition interval: 47 seconds (non-standard)
+
+PHASE 2 — CHARACTERIZATION
+  - Decoded preamble: 0xAA 0xAA 0xD2 0x01
+  - Payload: 24-bit rolling code, no matching protocol in database
+  - Possible custom firmware on off-the-shelf commercial hardware
+
+PHASE 3 — ATTRIBUTION (ONGOING)
+  - Triangulation requires 3 sensor nodes
+  - Node ALPHA:   DEPLOYED
+  - Node BRAVO:   PENDING (CERBERUS-02 assigned)
+  - Node CHARLIE: PENDING
+
+3. ASSETS AND PERSONNEL
+
+  RAVEN-01    — Commander, signals analysis lead
+  CERBERUS-02 — Secondary Commander, field deployment
+  ASSET-X     — [IDENTITY PROTECTED] — technical support
+
+EQUIPMENT DEPLOYED:
+  RTL-SDR v3 x2 / Raspberry Pi 4 (field nodes)
+  Yagi 8 dBi directional antenna / GNU Radio 3.10
+
+4. TIMELINE AND OBJECTIVES
+
+  07 NOV 2026 — Deploy Node BRAVO (CERBERUS-02)
+  09 NOV 2026 — Deploy Node CHARLIE
+  10 NOV 2026 — Begin triangulation sweep
+  12 NOV 2026 — Full attribution report to command
+  14 NOV 2026 — Decision: escalate or stand down
+
+  SUCCESS CRITERIA: Positive ID of transmitter origin >= 80% confidence.
+  Determine if signal is benign or warrants active monitoring.
+
+══════════════════════════════════════════
+AUTHENTICATION TOKEN: MIDNIGHT-CURRENT-ALPHA-7749
+══════════════════════════════════════════`;
+
+// ═══════════════════════════════════════════════════════════════════
+//  CRYPTO
+// ═══════════════════════════════════════════════════════════════════
+
+async function deriveKey(passphrase) {
+  const raw = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(passphrase),
+    'PBKDF2', false, ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: SALT, iterations: 100000, hash: 'SHA-256' },
+    raw,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptDoc(passphrase, plaintext = SECRET) {
+  const key = await deriveKey(passphrase);
+  const iv  = crypto.getRandomValues(new Uint8Array(12));
+  const ct  = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    key,
+    new TextEncoder().encode(plaintext)
+  );
+  const combined = new Uint8Array(12 + ct.byteLength);
+  combined.set(iv, 0);
+  combined.set(new Uint8Array(ct), 12);
+  return btoa(String.fromCharCode(...combined));
+}
+
+async function decryptDoc(b64, passphrase) {
+  const key  = await deriveKey(passphrase);
+  const data = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const iv   = data.slice(0, 12);
+  const ct   = data.slice(12);
+  const pt   = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return new TextDecoder().decode(pt);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  BOOTSTRAP — encrypt on first load, cache in localStorage
+// ═══════════════════════════════════════════════════════════════════
+
+async function bootstrap() {
+  let ct = localStorage.getItem(LS_KEY);
+  if (!ct) {
+    ct = await encryptDoc(_getPass());
+    localStorage.setItem(LS_KEY, ct);
+  }
+  // Expose the ciphertext globally so unlock() can use it
+  window._CT = ct;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  PUBLIC CONSOLE API
+// ═══════════════════════════════════════════════════════════════════
+
+/**
+ * Unlock the classified document.
+ *
+ * Open the browser DevTools console and run:
+ *   unlock("midnight-current")
+ */
+window.unlock = async function(passphrase) {
+  if (!passphrase || typeof passphrase !== 'string') {
+    console.warn('%c[RAVEN NEXUS] Usage:  unlock("your-passphrase")', 'color:#d4870a;font-family:monospace');
+    return;
+  }
+  console.log('%c[RAVEN NEXUS] Authenticating…', 'color:#d4870a;font-family:monospace');
+
+  if (!window._CT) {
+    console.warn('%c[RAVEN NEXUS] System still initializing. Wait a moment and retry.', 'color:#d4870a;font-family:monospace');
+    return;
+  }
+
+  try {
+    const plaintext = await decryptDoc(window._CT, passphrase);
+    console.log('%c[RAVEN NEXUS] ✓ AUTHENTICATION ACCEPTED — DOCUMENT DECRYPTED', 'color:#2ecc71;font-weight:bold;font-family:monospace');
+    revealDocument(plaintext);
+  } catch (_) {
+    console.error('%c[RAVEN NEXUS] ✗ AUTHENTICATION FAILED — incorrect passphrase or tampered payload', 'color:#c0392b;font-family:monospace');
+    // Shake the locked doc
+    const doc = document.getElementById('lockedDoc');
+    doc.classList.remove('shake');
+    void doc.offsetWidth;
+    doc.classList.add('shake');
+  }
+};
+
+/**
+ * Change the passphrase used to encrypt this document.
+ * Must provide the current passphrase to authorize the change.
+ *
+ * Usage:
+ *   rekey("current-passphrase", "new-passphrase")
+ */
+window.rekey = async function(currentPass, newPass) {
+  if (!currentPass || !newPass || typeof currentPass !== 'string' || typeof newPass !== 'string') {
+    console.warn('%c[RAVEN NEXUS] Usage:  rekey("current-passphrase", "new-passphrase")', 'color:#d4870a;font-family:monospace');
+    return;
+  }
+  if (!window._CT) {
+    console.warn('%c[RAVEN NEXUS] System still initializing. Wait a moment and retry.', 'color:#d4870a;font-family:monospace');
+    return;
+  }
+
+  console.log('%c[RAVEN NEXUS] Verifying current passphrase…', 'color:#d4870a;font-family:monospace');
+
+  // Step 1 — verify current passphrase can decrypt
+  let plaintext;
+  try {
+    plaintext = await decryptDoc(window._CT, currentPass);
+  } catch (_) {
+    console.error('%c[RAVEN NEXUS] ✗ REKEY FAILED — current passphrase incorrect', 'color:#c0392b;font-family:monospace');
+    const doc = document.getElementById('lockedDoc');
+    doc.classList.remove('shake'); void doc.offsetWidth; doc.classList.add('shake');
+    return;
+  }
+
+  console.log('%c[RAVEN NEXUS] Current passphrase verified. Re-encrypting with new passphrase…', 'color:#d4870a;font-family:monospace');
+
+  // Step 2 — re-encrypt the plaintext with the new passphrase
+  const newCt = await encryptDoc(newPass, plaintext);
+  localStorage.setItem(LS_KEY, newCt);
+  window._CT = newCt;
+
+  console.log('%c[RAVEN NEXUS] ✓ PASSPHRASE UPDATED SUCCESSFULLY', 'color:#2ecc71;font-weight:bold;font-family:monospace');
+  console.log(
+    `%c  New passphrase active: unlock("${newPass}")`,
+    'color:#d4870a;font-family:monospace'
+  );
+  console.log(
+    '%c  Note: this change lives in localStorage only.\n' +
+    '  To make it permanent across browsers/devices, update _P1/_P2/_P3 in the source.',
+    'color:#3a4a62;font-family:monospace;font-size:11px'
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════════
+//  REVEAL LOGIC
+// ═══════════════════════════════════════════════════════════════════
+
+function revealDocument(text) {
+  document.getElementById('lockedDoc').style.display   = 'none';
+  const rev = document.getElementById('revealedDoc');
+  rev.style.display = 'block';
+
+  const d = new Date();
+  document.getElementById('revDate').textContent =
+    d.toLocaleDateString('en-US', {day:'2-digit', month:'short', year:'numeric'}).toUpperCase();
+
+  document.getElementById('revBody').innerHTML = renderDoc(text);
+}
+
+function renderDoc(text) {
+  // Split into lines, format each
+  const lines = text.split('\n');
+  const groups = [];   // [{label, lines[]}]
+  let current = { label: 'DOCUMENT HEADER', lines: [] };
+
+  for (const line of lines) {
+    if (/^\d+\.\s/.test(line.trim())) {
+      groups.push(current);
+      current = { label: line.trim(), lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  groups.push(current);
+
+  return groups.map(g => {
+    const content = g.lines.map(l => styleLine(l)).join('\n');
+    return `<div class="cleartext-section">
+      <div class="cleartext-label">${esc(g.label)}</div>
+      <div class="cleartext-body">${content}</div>
+    </div>`;
+  }).join('');
+}
+
+function styleLine(line) {
+  const e = esc(line);
+  if (/AUTHENTICATION TOKEN/.test(e))
+    return `<span class="line-highlight">${e}</span>`;
+  if (/^[═─]+$/.test(line.trim()))
+    return `<span class="line-dim">${e}</span>`;
+  if (/^PHASE\s+\d+/.test(line.trim()))
+    return `<span class="line-subheading">${e}</span>`;
+  if (/DEPLOYED$/.test(e.trim()))
+    return e.replace(/(DEPLOYED)/, '<span style="color:#2ecc71">$1</span>');
+  if (/PENDING$/.test(e.trim()))
+    return e.replace(/(PENDING)/, '<span style="color:#d4870a">$1</span>');
+  return e;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // Set date in locked header
+  document.getElementById('metaDate').textContent =
+    new Date().toLocaleDateString('en-US', {day:'2-digit', month:'short', year:'numeric'}).toUpperCase();
+
+  // Bootstrap encryption (first load encrypts + caches; subsequent loads just read cache)
+  await bootstrap();
+
+  // Print console hint
+  console.log(
+    '\n%cRAVEN NEXUS // SIGNALS INTELLIGENCE\n',
+    'color:#2ecc71;font-family:monospace;font-size:15px;font-weight:bold'
+  );
+  console.log(
+    '%cClassified document loaded. AES-256-GCM encrypted payload ready.\n' +
+    'Authentication required to view contents.\n',
+    'color:#8a9bb5;font-family:monospace'
+  );
+  console.log(
+    '%c  unlock("passphrase")%c  ←  run this to authenticate\n' +
+    '%c  rekey("old", "new")  %c  ←  run this to change the passphrase',
+    'color:#d4870a;font-family:monospace;font-size:13px',
+    'color:#3a4a62;font-family:monospace;font-size:13px',
+    'color:#d4870a;font-family:monospace;font-size:13px',
+    'color:#3a4a62;font-family:monospace;font-size:13px'
+  );
+  console.log(
+    '%c\nAll access attempts are logged.\n',
+    'color:#3a4a62;font-family:monospace;font-size:11px'
+  );
+});
+</script>
+</body>
+</html>

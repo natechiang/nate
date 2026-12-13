@@ -59,6 +59,70 @@
         <div class="home-indicator"></div>
     </div>
 
+    <!-- Fun fake ad -->
+    <div id="fake-ad" style="
+      max-width: 320px;
+      margin: 18px auto 0;
+      background: #fff;
+      border: 1.5px solid #d0d0d0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: -apple-system, sans-serif;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-align: center;
+      position: relative;
+    ">
+      <div style="font-size:9px;color:#aaa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;">Brought to you by Lumin</div>
+      <div id="ad-content"></div>
+      <div style="font-size:9px;color:#bbb;margin-top:8px;">
+        <a href="https://lumin.natechiang.net" target="_blank" rel="noopener" style="color:#FF9500;text-decoration:none;font-weight:700;">Shop Lumin</a>
+        &nbsp;·&nbsp;
+        <span style="cursor:pointer;text-decoration:underline;" onclick="document.getElementById('fake-ad').style.display='none'">Close</span>
+      </div>
+    </div>
+
     <script src="script.js"></script>
+    <script>
+      // Fake ads — just for fun, no real products
+      const calcAds = [
+        {
+          emoji: '🧮',
+          headline: 'Tired of mental math?',
+          body: 'Try our <b>Premium Calculator Plus™</b> — now with the number 8.',
+          cta: 'Download for $0.00',
+        },
+        {
+          emoji: '📐',
+          headline: 'Is your math accurate?',
+          body: '<b>MathGuard Pro</b> double-checks your calculations. Results may vary.',
+          cta: 'Get MathGuard',
+        },
+        {
+          emoji: '🍕',
+          headline: 'Split the bill instantly',
+          body: 'With <b>BillSplit™</b> — the app that does exactly what this calculator already does.',
+          cta: 'Learn More',
+        },
+        {
+          emoji: '💸',
+          headline: 'You just did math.',
+          body: 'Reward yourself with <b>Snack™</b> — the snack delivery service for smart people.',
+          cta: 'Order Snacks',
+        },
+        {
+          emoji: '🔢',
+          headline: 'Have you tried the number 7?',
+          body: 'Mathematicians hate it. <b>Seven™</b> — it\'s just 7, but premium.',
+          cta: 'Buy 7',
+        },
+      ];
+      const ad = calcAds[Math.floor(Math.random() * calcAds.length)];
+      document.getElementById('ad-content').innerHTML = `
+        <div style="font-size:2rem;margin-bottom:6px;">${ad.emoji}</div>
+        <div style="font-weight:700;font-size:13px;color:#1a1a1a;margin-bottom:4px;">${ad.headline}</div>
+        <div style="font-size:12px;color:#444;line-height:1.5;margin-bottom:10px;">${ad.body}</div>
+        <div style="display:inline-block;background:#FF9500;color:#fff;padding:7px 18px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;" onclick="this.textContent='✓ Clicked!'">${ad.cta}</div>
+      `;
+    </script>
 </body>
 </html>

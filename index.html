@@ -4,298 +4,256 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nate Chiang</title>
-  <meta name="description" content="11-year-old builder from Bellevue, WA. Projects include Lumin, Crypto Lab, Dead Drop, and more." />
+  <meta name="description" content="11-year-old swimmer exploring the internet and beyond." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0a0f1e;
-      --surface: #111827;
-      --surface2: #1a2235;
-      --border: rgba(255,255,255,0.08);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --blue: #3b82f6;
-      --cyan: #06b6d4;
-      --violet: #8b5cf6;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --pink: #ec4899;
+      --bg: #f8fafc;
+      --bg2: #ffffff;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --border: #e2e8f0;
+      --border2: #cbd5e1;
+      --text: #0f172a;
+      --text2: #334155;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --cyan: #0891b2;
+      --cyan-light: #ecfeff;
+      --violet: #7c3aed;
+      --violet-light: #f5f3ff;
+      --green: #059669;
+      --green-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --pink: #db2777;
+      --pink-light: #fdf2f8;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --teal: #0d9488;
+      --teal-light: #f0fdfa;
       --font: 'Inter', -apple-system, sans-serif;
       --font-display: 'DM Sans', 'Inter', sans-serif;
     }
-
-    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
-    /* ── Background orbs ── */
-    .bg-orbs {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      overflow: hidden;
-    }
-    .orb {
-      position: absolute; border-radius: 50%;
-      filter: blur(80px); opacity: 0.15;
-    }
-    .orb-1 { width: 600px; height: 600px; background: #3b82f6; top: -200px; left: -100px; }
-    .orb-2 { width: 500px; height: 500px; background: #8b5cf6; top: 200px; right: -150px; }
-    .orb-3 { width: 400px; height: 400px; background: #06b6d4; bottom: 100px; left: 20%; }
-
-    /* ── Layout ── */
     .container {
-      position: relative; z-index: 1;
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
     /* ── Hero ── */
     .hero {
-      padding: 100px 0 64px;
+      padding: 72px 0 56px;
       text-align: center;
     }
 
     .avatar {
       width: 72px; height: 72px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
       display: flex; align-items: center; justify-content: center;
       font-size: 2rem;
-      margin: 0 auto 24px;
-      box-shadow: 0 0 40px rgba(59,130,246,0.4);
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.25);
     }
 
     .hero-name {
       font-family: var(--font-display);
-      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
       font-weight: 800;
       letter-spacing: -0.03em;
-      line-height: 1.1;
-      background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 16px;
+      color: var(--text);
+      margin-bottom: 14px;
     }
 
     .hero-tagline {
-      font-size: 1.125rem;
+      font-size: 1.0625rem;
       color: var(--muted);
-      max-width: 480px;
-      margin: 0 auto 32px;
-      line-height: 1.6;
-    }
-
-    .hero-tagline strong {
-      color: var(--text);
-      font-weight: 600;
+      max-width: 440px;
+      margin: 0 auto 28px;
+      line-height: 1.65;
     }
 
     .hero-badges {
-      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-      margin-bottom: 48px;
+      display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
     }
 
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.8125rem;
       font-weight: 500;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05);
-      color: var(--muted);
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      color: var(--text2);
     }
 
-    .badge-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
 
-    /* ── Section headers ── */
-    .section-header {
-      margin-bottom: 24px;
-    }
+    /* ── Section ── */
+    .section { padding: 0 0 52px; }
 
     .section-label {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.6875rem;
+      font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--blue);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .section-title {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: 1.375rem;
       font-weight: 700;
       color: var(--text);
+      margin-bottom: 20px;
     }
 
-    /* ── Project grid ── */
-    .projects {
-      padding: 0 0 48px;
-    }
-
-    .project-grid {
+    /* ── Grid ── */
+    .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
 
-    .project-card {
+    /* ── Card ── */
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: 14px;
+      padding: 20px;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
       position: relative;
-      overflow: hidden;
     }
 
-    .project-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 16px;
-      opacity: 0;
-      transition: opacity 0.2s ease;
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
 
-    .project-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
+    .card-blue:hover   { border-color: #93c5fd; box-shadow: 0 8px 24px rgba(37,99,235,0.1); }
+    .card-cyan:hover   { border-color: #67e8f9; box-shadow: 0 8px 24px rgba(8,145,178,0.1); }
+    .card-violet:hover { border-color: #c4b5fd; box-shadow: 0 8px 24px rgba(124,58,237,0.1); }
+    .card-green:hover  { border-color: #6ee7b7; box-shadow: 0 8px 24px rgba(5,150,105,0.1); }
+    .card-amber:hover  { border-color: #fcd34d; box-shadow: 0 8px 24px rgba(217,119,6,0.1); }
+    .card-pink:hover   { border-color: #f9a8d4; box-shadow: 0 8px 24px rgba(219,39,119,0.1); }
+    .card-red:hover    { border-color: #fca5a5; box-shadow: 0 8px 24px rgba(220,38,38,0.1); }
+    .card-teal:hover   { border-color: #5eead4; box-shadow: 0 8px 24px rgba(13,148,136,0.1); }
 
-    .project-card:hover::before { opacity: 1; }
-
-    /* Color variants */
-    .card-blue:hover { border-color: rgba(59,130,246,0.4); box-shadow: 0 20px 40px rgba(59,130,246,0.15); }
-    .card-blue::before { background: radial-gradient(circle at top left, rgba(59,130,246,0.08) 0%, transparent 70%); }
-
-    .card-violet:hover { border-color: rgba(139,92,246,0.4); box-shadow: 0 20px 40px rgba(139,92,246,0.15); }
-    .card-violet::before { background: radial-gradient(circle at top left, rgba(139,92,246,0.08) 0%, transparent 70%); }
-
-    .card-cyan:hover { border-color: rgba(6,182,212,0.4); box-shadow: 0 20px 40px rgba(6,182,212,0.15); }
-    .card-cyan::before { background: radial-gradient(circle at top left, rgba(6,182,212,0.08) 0%, transparent 70%); }
-
-    .card-green:hover { border-color: rgba(16,185,129,0.4); box-shadow: 0 20px 40px rgba(16,185,129,0.15); }
-    .card-green::before { background: radial-gradient(circle at top left, rgba(16,185,129,0.08) 0%, transparent 70%); }
-
-    .card-amber:hover { border-color: rgba(245,158,11,0.4); box-shadow: 0 20px 40px rgba(245,158,11,0.15); }
-    .card-amber::before { background: radial-gradient(circle at top left, rgba(245,158,11,0.08) 0%, transparent 70%); }
-
-    .card-pink:hover { border-color: rgba(236,72,153,0.4); box-shadow: 0 20px 40px rgba(236,72,153,0.15); }
-    .card-pink::before { background: radial-gradient(circle at top left, rgba(236,72,153,0.08) 0%, transparent 70%); }
-
-    .project-icon {
-      width: 44px; height: 44px;
-      border-radius: 12px;
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem;
-      flex-shrink: 0;
+      font-size: 1.2rem;
     }
 
-    .icon-blue   { background: rgba(59,130,246,0.15); }
-    .icon-violet { background: rgba(139,92,246,0.15); }
-    .icon-cyan   { background: rgba(6,182,212,0.15); }
-    .icon-green  { background: rgba(16,185,129,0.15); }
-    .icon-amber  { background: rgba(245,158,11,0.15); }
-    .icon-pink   { background: rgba(236,72,153,0.15); }
+    .icon-blue   { background: var(--blue-light); }
+    .icon-cyan   { background: var(--cyan-light); }
+    .icon-violet { background: var(--violet-light); }
+    .icon-green  { background: var(--green-light); }
+    .icon-amber  { background: var(--amber-light); }
+    .icon-pink   { background: var(--pink-light); }
+    .icon-red    { background: var(--red-light); }
+    .icon-teal   { background: var(--teal-light); }
 
-    .project-name {
+    .card-name {
       font-family: var(--font-display);
-      font-size: 1rem;
+      font-size: 0.9375rem;
       font-weight: 700;
       color: var(--text);
       line-height: 1.2;
     }
 
-    .project-desc {
-      font-size: 0.875rem;
+    .card-desc {
+      font-size: 0.8125rem;
       color: var(--muted);
       line-height: 1.6;
       flex: 1;
     }
 
-    .project-tag {
+    .card-tag {
       display: inline-block;
-      font-size: 0.7rem;
+      font-size: 0.6875rem;
       font-weight: 600;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       padding: 3px 8px;
       border-radius: 999px;
-      margin-top: auto;
       width: fit-content;
+      margin-top: 2px;
     }
 
-    .tag-blue   { background: rgba(59,130,246,0.15);  color: #60a5fa; }
-    .tag-violet { background: rgba(139,92,246,0.15);  color: #a78bfa; }
-    .tag-cyan   { background: rgba(6,182,212,0.15);   color: #22d3ee; }
-    .tag-green  { background: rgba(16,185,129,0.15);  color: #34d399; }
-    .tag-amber  { background: rgba(245,158,11,0.15);  color: #fbbf24; }
-    .tag-pink   { background: rgba(236,72,153,0.15);  color: #f472b6; }
+    .tag-blue   { background: var(--blue-light);   color: var(--blue); }
+    .tag-cyan   { background: var(--cyan-light);   color: var(--cyan); }
+    .tag-violet { background: var(--violet-light); color: var(--violet); }
+    .tag-green  { background: var(--green-light);  color: var(--green); }
+    .tag-amber  { background: var(--amber-light);  color: var(--amber); }
+    .tag-pink   { background: var(--pink-light);   color: var(--pink); }
+    .tag-red    { background: var(--red-light);    color: var(--red); }
+    .tag-teal   { background: var(--teal-light);   color: var(--teal); }
 
-    .project-arrow {
-      position: absolute; top: 20px; right: 20px;
-      color: var(--muted);
+    .card-arrow {
+      position: absolute; top: 18px; right: 18px;
+      color: var(--border2);
+      font-size: 0.875rem;
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      font-size: 1rem;
+      transition: opacity 0.15s, transform 0.15s;
     }
-    .project-card:hover .project-arrow {
-      opacity: 1;
-      transform: translate(2px, -2px);
-    }
+    .card:hover .card-arrow { opacity: 1; transform: translate(1px,-1px); }
 
-    /* ── Featured card (Lumin) ── */
+    /* ── Featured card ── */
     .card-featured {
       grid-column: 1 / -1;
       flex-direction: row;
-      align-items: center;
-      gap: 24px;
-      padding: 28px 32px;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 24px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border-color: #c7d2fe;
+    }
+    .card-featured .card-info { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card-featured .card-name { font-size: 1.0625rem; }
+    .card-featured .card-desc { font-size: 0.875rem; }
+    .card-featured .card-icon { width: 48px; height: 48px; font-size: 1.4rem; border-radius: 12px; flex-shrink: 0; }
+    .card-featured:hover { border-color: #818cf8; box-shadow: 0 8px 24px rgba(99,102,241,0.12); }
+
+    @media (max-width: 540px) {
+      .card-featured { flex-direction: column; }
     }
 
-    .card-featured .project-info { flex: 1; }
-    .card-featured .project-name { font-size: 1.25rem; }
-    .card-featured .project-desc { font-size: 0.9375rem; }
-    .card-featured .project-icon { width: 56px; height: 56px; font-size: 1.6rem; border-radius: 16px; }
-
-    @media (max-width: 600px) {
-      .card-featured {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); margin: 8px 0 44px; }
 
     /* ── Footer ── */
     footer {
       border-top: 1px solid var(--border);
-      padding: 32px 0 48px;
+      padding: 28px 0 40px;
       text-align: center;
     }
 
     .footer-links {
-      display: flex; gap: 24px; justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
+      display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 14px;
     }
 
     .footer-link {
@@ -306,26 +264,10 @@
     }
     .footer-link:hover { color: var(--text); }
 
-    .footer-copy {
-      font-size: 0.8125rem;
-      color: rgba(148,163,184,0.5);
-    }
-
-    /* ── Divider ── */
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 48px 0 40px;
-    }
+    .footer-copy { font-size: 0.8125rem; color: #94a3b8; }
   </style>
 </head>
 <body>
-
-<div class="bg-orbs">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-</div>
 
 <div class="container">
 
@@ -333,80 +275,94 @@
   <section class="hero">
     <div class="avatar">🌊</div>
     <h1 class="hero-name">Nate Chiang</h1>
-    <p class="hero-tagline">
-      Building things from <strong>Bellevue, WA</strong>. Swimmer. 
-      Curious about how the internet works at millisecond speeds.
-    </p>
+    <p class="hero-tagline">11-year-old swimmer, exploring the internet and beyond.</p>
     <div class="hero-badges">
-      <span class="badge"><span class="badge-dot" style="background:#3b82f6"></span>Age 11</span>
-      <span class="badge"><span class="badge-dot" style="background:#10b981"></span>Issaquah Sockeyes</span>
-      <span class="badge"><span class="badge-dot" style="background:#8b5cf6"></span>Bellevue, WA</span>
+      <span class="badge"><span class="badge-dot" style="background:#2563eb"></span>Age 11</span>
+      <span class="badge"><span class="badge-dot" style="background:#059669"></span>Issaquah Sockeyes</span>
+      <span class="badge"><span class="badge-dot" style="background:#7c3aed"></span>Builder</span>
     </div>
   </section>
 
-  <!-- Projects -->
-  <section class="projects">
-    <div class="section-header">
-      <div class="section-label">Projects</div>
-      <div class="section-title">Things I've built</div>
-    </div>
+  <!-- Main Projects -->
+  <section class="section">
+    <div class="section-label">Projects</div>
+    <div class="section-title">Things I've built</div>
 
-    <div class="project-grid">
+    <div class="grid">
 
       <!-- Lumin — featured -->
-      <a href="https://lumin.natechiang.net" class="project-card card-blue card-featured" target="_blank" rel="noopener">
-        <div class="project-icon icon-blue">🛒</div>
-        <div class="project-info">
-          <div class="project-name">Lumin</div>
-          <div class="project-desc">A full e-commerce store for cricket and cubing gear. Built with Vite, Firebase Auth, Firestore, Cloud Functions, and passkey login.</div>
-          <span class="project-tag tag-blue">E-commerce · Firebase · Vite</span>
+      <a href="https://lumin.natechiang.net" class="card card-featured" target="_blank" rel="noopener">
+        <div class="card-icon icon-blue">🛒</div>
+        <div class="card-info">
+          <div class="card-name">Lumin</div>
+          <div class="card-desc">A full e-commerce store for cricket and cubing gear. Vite + Firebase Auth, Firestore, Cloud Functions, passkey login, and admin panel.</div>
+          <span class="card-tag tag-blue">E-commerce · Firebase · Vite</span>
         </div>
-        <span class="project-arrow">↗</span>
+        <span class="card-arrow">↗</span>
       </a>
 
-      <!-- Crypto Lab -->
-      <a href="/crypto-lab" class="project-card card-cyan" target="_blank" rel="noopener">
-        <div class="project-icon icon-cyan">🔐</div>
-        <div class="project-name">Crypto Lab</div>
-        <div class="project-desc">Cipher playground — Caesar, Vigenère, XOR, AES-256-GCM, entropy meter, frequency charts.</div>
-        <span class="project-tag tag-cyan">Cryptography</span>
-        <span class="project-arrow">↗</span>
+      <a href="/crypto-lab" class="card card-cyan" target="_blank" rel="noopener">
+        <div class="card-icon icon-cyan">🔐</div>
+        <div class="card-name">Crypto Lab</div>
+        <div class="card-desc">Cipher playground — Caesar, Vigenère, XOR, AES-256-GCM, entropy meter, frequency charts.</div>
+        <span class="card-tag tag-cyan">Cryptography</span>
+        <span class="card-arrow">↗</span>
       </a>
 
-      <!-- Dead Drop -->
-      <a href="/dead-drop" class="project-card card-violet" target="_blank" rel="noopener">
-        <div class="project-icon icon-violet">📄</div>
-        <div class="project-name">Dead Drop</div>
-        <div class="project-desc">A fully redacted TOP SECRET document. Unlock it by running <code style="color:#a78bfa;font-size:0.8em">unlock("midnight-current")</code> in the browser console.</div>
-        <span class="project-tag tag-violet">AES-256 · Web Crypto</span>
-        <span class="project-arrow">↗</span>
+      <a href="/dead-drop" class="card card-violet" target="_blank" rel="noopener">
+        <div class="card-icon icon-violet">📄</div>
+        <div class="card-name">Dead Drop</div>
+        <div class="card-desc">A fully redacted TOP SECRET document. Unlock it by running <code style="color:#7c3aed;font-size:0.8em">unlock("midnight-current")</code> in the browser console.</div>
+        <span class="card-tag tag-violet">AES-256 · Web Crypto</span>
+        <span class="card-arrow">↗</span>
       </a>
 
-      <!-- IP GeoGuess -->
-      <a href="/ip-game" class="project-card card-green" target="_blank" rel="noopener">
-        <div class="project-icon icon-green">🌍</div>
-        <div class="project-name">IP GeoGuess</div>
-        <div class="project-desc">Guess the company from its headquarters city. 50+ companies across every continent. DNS swimming race included.</div>
-        <span class="project-tag tag-green">Geography · DNS</span>
-        <span class="project-arrow">↗</span>
+      <a href="/ip-game" class="card card-green" target="_blank" rel="noopener">
+        <div class="card-icon icon-green">🌍</div>
+        <div class="card-name">IP GeoGuess</div>
+        <div class="card-desc">Guess companies from their HQ cities. 50+ companies, DNS swimming races, state flags.</div>
+        <span class="card-tag tag-green">Geography · DNS</span>
+        <span class="card-arrow">↗</span>
       </a>
 
-      <!-- Encryption Tool -->
-      <a href="/encryption" class="project-card card-amber" target="_blank" rel="noopener">
-        <div class="project-icon icon-amber">🔑</div>
-        <div class="project-name">Encryption Tool</div>
-        <div class="project-desc">AES-256-GCM encrypted messaging for me and a friend. WebAuthn biometric gate. FastAPI backend on Cloud Run.</div>
-        <span class="project-tag tag-amber">WebAuthn · Cloud Run</span>
-        <span class="project-arrow">↗</span>
+      <a href="/encryption" class="card card-amber" target="_blank" rel="noopener">
+        <div class="card-icon icon-amber">🔑</div>
+        <div class="card-name">Encryption Tool</div>
+        <div class="card-desc">AES-256-GCM encrypted messaging with WebAuthn biometric gate and FastAPI backend on Cloud Run.</div>
+        <span class="card-tag tag-amber">WebAuthn · Cloud Run</span>
+        <span class="card-arrow">↗</span>
       </a>
 
-      <!-- SentinelOS -->
-      <a href="/SentinelOS" class="project-card card-pink" target="_blank" rel="noopener">
-        <div class="project-icon icon-pink">🛡️</div>
-        <div class="project-name">SentinelOS</div>
-        <div class="project-desc">RAVEN NEXUS security terminal. QR badge scanning, threat score engine, Sentinel AI, voice commands.</div>
-        <span class="project-tag tag-pink">Security · Fiction</span>
-        <span class="project-arrow">↗</span>
+      <a href="/sorting-hat" class="card card-pink" target="_blank" rel="noopener">
+        <div class="card-icon icon-pink">🎩</div>
+        <div class="card-name">Sorting Hat</div>
+        <div class="card-desc">Harry Potter personality quiz. 30-question bank, 8 questions per session, scoring across 8 dimensions with tiebreakers.</div>
+        <span class="card-tag tag-pink">Quiz · Harry Potter</span>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a href="/WhaleMuseum" class="card card-teal" target="_blank" rel="noopener">
+        <div class="card-icon icon-teal">🐋</div>
+        <div class="card-name">Whale Museum</div>
+        <div class="card-desc">An interactive whale museum experience with animations and ocean vibes.</div>
+        <span class="card-tag tag-teal">Interactive</span>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a href="/Calc" class="card card-blue" target="_blank" rel="noopener">
+        <div class="card-icon icon-blue">🧮</div>
+        <div class="card-name">Calculator</div>
+        <div class="card-desc">A clean calculator. With a fake ad below it. Everyone needs a calculator.</div>
+        <span class="card-tag tag-blue">Utility</span>
+        <span class="card-arrow">↗</span>
+      </a>
+
+      <a href="/translator/pig_latin.html" class="card card-violet" target="_blank" rel="noopener">
+        <div class="card-icon icon-violet">🐷</div>
+        <div class="card-name">Pig Latin</div>
+        <div class="card-desc">Translates anything to Pig Latin. Eryway importantway.</div>
+        <span class="card-tag tag-violet">Fun</span>
+        <span class="card-arrow">↗</span>
       </a>
 
     </div>
@@ -414,37 +370,35 @@
 
   <div class="divider"></div>
 
-  <!-- More -->
-  <section class="projects" style="padding-top:0">
-    <div class="section-header">
-      <div class="section-label">More</div>
-      <div class="section-title">Other stuff</div>
-    </div>
+  <!-- Cards -->
+  <section class="section">
+    <div class="section-label">Cards</div>
+    <div class="section-title">Interactive digital cards</div>
 
-    <div class="project-grid">
+    <div class="grid">
 
-      <a href="/Cards/2026/whale-treasure" class="project-card card-cyan" target="_blank" rel="noopener">
-        <div class="project-icon icon-cyan">🐋</div>
-        <div class="project-name">Whale Treasure</div>
-        <div class="project-desc">An AR ocean card with a whale guide, ArUco marker detection, and a treasure hunt.</div>
-        <span class="project-tag tag-cyan">AR · Card</span>
-        <span class="project-arrow">↗</span>
+      <a href="/Cards/2026/whale-treasure" class="card card-cyan" target="_blank" rel="noopener">
+        <div class="card-icon icon-cyan">🐋</div>
+        <div class="card-name">Whale Treasure</div>
+        <div class="card-desc">An ocean-themed AR card. A whale guides you through memories and a treasure hunt using ArUco marker detection.</div>
+        <span class="card-tag tag-cyan">AR · Card</span>
+        <span class="card-arrow">↗</span>
       </a>
 
-      <a href="/Calc" class="project-card card-blue" target="_blank" rel="noopener">
-        <div class="project-icon icon-blue">🧮</div>
-        <div class="project-name">Calculator</div>
-        <div class="project-desc">A clean calculator with a fake ad below it. Everyone needs a calculator.</div>
-        <span class="project-tag tag-blue">Utility</span>
-        <span class="project-arrow">↗</span>
+      <a href="/Cards/2026/FDC2026" class="card card-amber" target="_blank" rel="noopener">
+        <div class="card-icon icon-amber">👨‍👧</div>
+        <div class="card-name">Father's Day 2026</div>
+        <div class="card-desc">An animated interactive card for Father's Day.</div>
+        <span class="card-tag tag-amber">Card</span>
+        <span class="card-arrow">↗</span>
       </a>
 
-      <a href="/translator/pig_latin.html" class="project-card card-violet" target="_blank" rel="noopener">
-        <div class="project-icon icon-violet">🐷</div>
-        <div class="project-name">Pig Latin</div>
-        <div class="project-desc">Translates anything to Pig Latin. Eryway importantway.</div>
-        <span class="project-tag tag-violet">Fun</span>
-        <span class="project-arrow">↗</span>
+      <a href="/Cards/2026/MDC2026/sonar_detection.html" class="card card-pink" target="_blank" rel="noopener">
+        <div class="card-icon icon-pink">👩‍👧</div>
+        <div class="card-name">Mother's Day 2026</div>
+        <div class="card-desc">A Mother's Day card with a sonar-style detection effect.</div>
+        <span class="card-tag tag-pink">Card</span>
+        <span class="card-arrow">↗</span>
       </a>
 
     </div>
@@ -458,7 +412,7 @@
       <a href="https://lumin.natechiang.net" class="footer-link">Lumin Store</a>
       <a href="https://github.com/natechiang" class="footer-link">GitHub</a>
     </div>
-    <div class="footer-copy">© 2026 Nate Chiang · Bellevue, WA</div>
+    <div class="footer-copy">© 2026 Nate Chiang</div>
   </div>
 </footer>
 

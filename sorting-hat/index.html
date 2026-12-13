@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Sorting Hat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="hat-icon">🎩</div>
+      <h1>The Sorting Hat</h1>
+      <p class="subtitle">A thousand years or more ago, when I was newly sewn…</p>
+    </header>
+
+    <div id="chat-container">
+      <div id="messages"></div>
+      <div id="input-area">
+        <input
+          type="text"
+          id="user-input"
+          placeholder="Type your answer…"
+          autocomplete="off"
+          maxlength="300"
+        />
+        <button id="send-btn">Send</button>
+      </div>
+    </div>
+
+    <div id="result-card" class="hidden">
+      <div id="result-crest"></div>
+      <h2 id="result-house"></h2>
+      <p id="result-description"></p>
+      <div id="result-traits"></div>
+      <button id="restart-btn">Sort Again</button>
+    </div>
+  </div>
+
+  <script src="sorting-hat.js"></script>
+  <script>
+  // ── UI Controller ──────────────────────────────────────────────
+  (function() {
+    const messagesEl  = document.getElementById('messages');
+    const inputEl     = document.getElementById('user-input');
+    const sendBtn     = document.getElementById('send-btn');
+    const resultCard  = document.getElementById('result-card');
+    const restartBtn  = document.getElementById('restart-btn');
+
+    let sessionQs    = [];
+    let qIdx         = 0;
+    let scores       = { Courage:0, Loyalty:0, Intellect:0, Ambition:0, Fairness:0, Creativity:0, Cunning:0, Empathy:0 };
+    let phase        = 'welcome'; // welcome | question | tiebreaker | done
+    let awaitingChoice = false;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function addMsg(text, side) {
+      const div = document.createElement('div');
+      div.className = 'message ' + side;
+      if (side === 'hat') div.innerHTML = `<span class="avatar">🎩</span><div class="bubble">${text}</div>`;
+      else div.innerHTML = `<div class="bubble">${text}</div>`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function hatSay(text, delay=0) {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          addMsg(text, 'hat');
+          resolve();
+        }, delay);
+      });
+    }
+
+    function showChoices(q) {
+      const div = document.createElement('div');
+      div.className = 'choices';
+      q.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-label">${c.label}</span> ${c.text}`;
+        btn.addEventListener('click', () => handleChoice(c, div));
+        div.appendChild(btn);
+      });
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      awaitingChoice = true;
+    }
+
+    function handleChoice(choice, choicesDiv) {
+      if (!awaitingChoice) return;
+      awaitingChoice = false;
+      // disable all buttons
+      choicesDiv.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+      // apply score
+      for (const [dim, delta] of Object.entries(choice.scoreVector)) {
+        scores[dim] = (scores[dim]||0) + delta;
+      }
+      addMsg(`<strong>${choice.label}.</strong> ${choice.text}`, 'user');
+      qIdx++;
+      setTimeout(nextStep, 600);
+    }
+
+    function nextStep() {
+      if (qIdx < sessionQs.length) {
+        askQuestion(sessionQs[qIdx]);
+      } else {
+        // check tiebreaker
+        const houseScores = computeHouseScores();
+        if (needsTiebreaker(houseScores)) {
+          phase = 'tiebreaker';
+          hatSay('Hmm… this is difficult. One final question.', 400).then(() => {
+            setTimeout(() => askQuestion(TIEBREAKER_QUESTION), 600);
+          });
+        } else {
+          showResult();
+        }
+      }
+    }
+
+    function computeHouseScores() {
+      const WEIGHTS = {
+        gryffindor: { Courage:1.0, Loyalty:0.6, Ambition:0.4, Empathy:0.5 },
+        hufflepuff: { Loyalty:1.0, Fairness:0.8, Empathy:0.8, Creativity:0.4, Cunning:-0.3 },
+        ravenclaw:  { Intellect:1.0, Creativity:0.8, Fairness:0.5, Cunning:0.4, Empathy:-0.2 },
+        slytherin:  { Ambition:1.0, Cunning:0.9, Intellect:0.5, Courage:0.3, Empathy:-0.4, Fairness:-0.3 },
+      };
+      const result = {};
+      for (const [house, weights] of Object.entries(WEIGHTS)) {
+        result[house] = Object.entries(weights).reduce((sum, [dim, w]) => sum + (scores[dim]||0)*w, 0);
+      }
+      return result;
+    }
+
+    function needsTiebreaker(hs) {
+      const sorted = Object.values(hs).sort((a,b)=>b-a);
+      if (sorted[1]<=0) return false;
+      return (sorted[0]/sorted[1]) < 1.5;
+    }
+
+    function assignHouse(hs) {
+      return Object.entries(hs).sort((a,b)=>b[1]-a[1])[0][0];
+    }
+
+    function askQuestion(q) {
+      const prefix = q.type === 'fast-pick' ? '⚡ <em>Fast pick — first instinct.</em><br><br>' : '';
+      hatSay(prefix + q.text).then(() => {
+        setTimeout(() => showChoices(q), 300);
+      });
+    }
+
+    function showResult() {
+      phase = 'done';
+      const hs = computeHouseScores();
+      const winner = assignHouse(hs);
+      const HOUSE_DATA = {
+        gryffindor: { name:'Gryffindor', crest:'🦁', color:'#c0392b',
+          description:'You belong in Gryffindor, where dwell the brave at heart. Defined by courage, chivalry, and nerve — Gryffindors stand up for what is right even when it\'s difficult.' },
+        hufflepuff: { name:'Hufflepuff', crest:'🦡', color:'#e67e22',
+          description:'You belong in Hufflepuff, where they are just and loyal. Hufflepuffs are celebrated for patience, hard work, and fairness — they build steadfast loyalty that lasts a lifetime.' },
+        ravenclaw: { name:'Ravenclaw', crest:'🦅', color:'#2980b9',
+          description:'You belong in Ravenclaw, if you have a ready mind. Ravenclaws prize wit, wisdom, and a thirst for learning — they seek to understand the world through curiosity and creativity.' },
+        slytherin: { name:'Slytherin', crest:'🐍', color:'#27ae60',
+          description:'You belong in Slytherin, where you will make your real friends. Slytherins are driven by ambition, resourcefulness, and cunning — they pursue their goals with determination.' },
+      };
+      const h = HOUSE_DATA[winner];
+      hatSay(`${h.crest} <strong>${h.name}.</strong><br><br>${h.description}`, 800).then(() => {
+        document.getElementById('result-crest').textContent = h.crest;
+        document.getElementById('result-house').textContent = h.name;
+        document.getElementById('result-description').textContent = h.description;
+        document.getElementById('result-house').style.color = h.color;
+        resultCard.classList.remove('hidden');
+      });
+    }
+
+    function startQuiz() {
+      scores = { Courage:0, Loyalty:0, Intellect:0, Ambition:0, Fairness:0, Creativity:0, Cunning:0, Empathy:0 };
+      qIdx = 0;
+      phase = 'question';
+      awaitingChoice = false;
+      messagesEl.innerHTML = '';
+      resultCard.classList.add('hidden');
+      // pick 8 random questions
+      sessionQs = shuffle(QUESTION_BANK).slice(0, 8);
+      hatSay('Ah, a new mind to sort. I shall examine every corner of your character…').then(() => {
+        setTimeout(() => askQuestion(sessionQs[0]), 800);
+      });
+    }
+
+    // text input fallback (type A/B/C/D)
+    function handleTextInput() {
+      const val = inputEl.value.trim().toUpperCase();
+      inputEl.value = '';
+      if (!awaitingChoice) {
+        if (phase === 'welcome') { startQuiz(); return; }
+        return;
+      }
+      const choicesDiv = messagesEl.querySelector('.choices:last-of-type');
+      if (!choicesDiv) return;
+      const btn = [...choicesDiv.querySelectorAll('.choice-btn')].find(b => b.querySelector('.choice-label')?.textContent === val);
+      if (btn && !btn.disabled) btn.click();
+    }
+
+    sendBtn.addEventListener('click', handleTextInput);
+    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') handleTextInput(); });
+    restartBtn.addEventListener('click', startQuiz);
+
+    // Start
+    hatSay('Hmm, what have we here? Press <strong>Send</strong> or hit <strong>Enter</strong> to begin your sorting…');
+    phase = 'welcome';
+    inputEl.addEventListener('keydown', function startOnEnter(e) {
+      if (e.key === 'Enter' && phase === 'welcome') {
+        inputEl.removeEventListener('keydown', startOnEnter);
+        startQuiz();
+      }
+    });
+    sendBtn.addEventListener('click', function startOnClick() {
+      if (phase === 'welcome') {
+        sendBtn.removeEventListener('click', startOnClick);
+        startQuiz();
+      }
+    });
+  })();
+  </script>
+
+  <!-- Fun fake ad — Wizarding World style -->
+  <div id="fake-ad" style="
+    max-width: 480px;
+    margin: 24px auto;
+    border: 2px solid #8b7355;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1a1208, #2a1e0e);
+    padding: 16px 20px;
+    font-family: Georgia, serif;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,215,0,0.1);
+    position: relative;
+  ">
+    <div style="font-size:9px;color:#8b7355;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;">✦ A message from Lumin ✦</div>
+    <div id="hat-ad-content"></div>
+    <div style="font-size:9px;color:#5a4a2a;margin-top:12px;">
+      <a href="https://lumin.natechiang.net" target="_blank" rel="noopener" style="color:#ffd700;text-decoration:none;font-weight:bold;">✦ Visit Lumin Shop ✦</a>
+      &nbsp;·&nbsp;
+      <span style="cursor:pointer;" onclick="document.getElementById('fake-ad').style.display='none'">Banish this advertisement</span>
+    </div>
+  </div>
+
+  <script>
+    const hatAds = [
+      {
+        emoji: '🪄',
+        headline: 'Wand Warranty Running Out?',
+        body: 'Ollivanders <b style="color:#ffd700">Extended Wand Plan™</b> covers dragon heartstring breakage, phoenix feather fraying, and accidental transfiguration of wand into a spatula.',
+        cta: '🪄 Protect My Wand',
+      },
+      {
+        emoji: '🦉',
+        headline: 'Is Your Owl Slow?',
+        body: '<b style="color:#ffd700">SpeedOwl Pro™</b> — upgrade to a barn owl with 5G connectivity. Delivers post up to 3x faster than your current tawny owl.',
+        cta: '🦉 Upgrade My Owl',
+      },
+      {
+        emoji: '🧹',
+        headline: 'Nimbus 2000? More Like Nimbus 2-Old.',
+        body: 'The all-new <b style="color:#ffd700">Nimbus 3000 Jr.™</b> — now with cupholder and heated handlebar. Outrun every Bludger. (Results not guaranteed against dementors.)',
+        cta: '🧹 Shop Brooms',
+      },
+      {
+        emoji: '📚',
+        headline: 'Struggling with Potions?',
+        body: '<b style="color:#ffd700">Hermione\'s Flashcard Co.™</b> — 3,000 spell and potion cards, arranged by difficulty. Not actually made by Hermione. Her lawyers said so.',
+        cta: '📚 Get Flashcards',
+      },
+      {
+        emoji: '🏰',
+        headline: 'Tired of Hogwarts Wi-Fi?',
+        body: '<b style="color:#ffd700">CastleConnect™</b> — the only router enchanted to work inside magically-interfering castles. Works in all four Common Rooms. Slytherin installation pending.',
+        cta: '🏰 Fix My Signal',
+      },
+    ];
+    const ad = hatAds[Math.floor(Math.random() * hatAds.length)];
+    document.getElementById('hat-ad-content').innerHTML = `
+      <div style="font-size:2.2rem;margin-bottom:8px;">${ad.emoji}</div>
+      <div style="font-weight:bold;font-size:15px;color:#ffd700;margin-bottom:6px;text-shadow:0 0 12px rgba(255,215,0,0.3);">${ad.headline}</div>
+      <div style="font-size:12.5px;color:#c8b89a;line-height:1.6;margin-bottom:14px;">${ad.body}</div>
+      <div style="
+        display:inline-block;
+        background:linear-gradient(135deg,#7b2d00,#c4550a);
+        color:#ffd700;
+        padding:9px 22px;
+        border-radius:4px;
+        font-size:12px;
+        font-weight:bold;
+        cursor:pointer;
+        border:1px solid #c4550a;
+        box-shadow:0 0 10px rgba(196,85,10,0.3);
+      " onclick="this.textContent='✦ Spell Cast!'">${ad.cta}</div>
+    `;
+  </script>
+</body>
+</html>

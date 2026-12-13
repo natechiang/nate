@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<!--
+  sorting-hat.test.html — Property-Based Tests for The Sorting Hat
+  Run by opening this file in a browser (file:// or local server).
+  Uses fast-check via CDN for property-based testing.
+  Minimum 100 iterations per property per design spec.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting Hat — Property Tests</title>
+  <style>
+    body {
+      font-family: monospace;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      padding: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 { color: #c9a84c; margin-bottom: 0.25rem; }
+    h2 { color: #a0a0c0; font-size: 1rem; margin-top: 2rem; margin-bottom: 0.5rem; }
+    .summary {
+      margin: 1.5rem 0;
+      padding: 1rem;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    .summary.pass { background: #1a3a1a; color: #6fcf6f; border: 1px solid #3a6a3a; }
+    .summary.fail { background: #3a1a1a; color: #cf6f6f; border: 1px solid #6a3a3a; }
+    .summary.running { background: #1a2a3a; color: #6fa0cf; border: 1px solid #3a5a7a; }
+    .test-result {
+      padding: 0.4rem 0.75rem;
+      margin: 0.25rem 0;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    .test-result.pass { background: #0d2a0d; color: #7ecf7e; }
+    .test-result.fail { background: #2a0d0d; color: #cf7e7e; }
+    .test-result.skip { background: #2a2a0d; color: #cfcf7e; }
+    .error-detail {
+      margin: 0.25rem 0 0.5rem 1.5rem;
+      padding: 0.5rem;
+      background: #1a0a0a;
+      border-left: 3px solid #cf6f6f;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    #log { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>🎩 Sorting Hat — Property Tests</h1>
+  <p>Property-based tests using <a href="https://github.com/dubzzz/fast-check" style="color:#c9a84c">fast-check</a>. Open the browser console for verbose output.</p>
+
+  <div id="summary" class="summary running">⏳ Running tests…</div>
+  <div id="log"></div>
+
+  <!--
+    The app script must be loaded first so window._sortingHatTest is populated.
+    We use a minimal stub for the DOM elements that sorting-hat.js may reference
+    at boot time (none are needed for the persistence functions under test).
+  -->
+  <script src="sorting-hat.js"></script>
+
+  <!-- fast-check via CDN (pinned to 3.x) -->
+  <script src="https://cdn.jsdelivr.net/npm/fast-check@3.22.0/lib/bundle/fast-check.min.js"></script>
+
+  <script>
+    // ─── Test Harness ─────────────────────────────────────────────────────────
+
+    const results = [];
+    let passed = 0;
+    let failed = 0;
+
+    function logResult(name, ok, detail) {
+      results.push({ name, ok, detail });
+      if (ok) passed++; else failed++;
+      const div = document.createElement('div');
+      div.className = 'test-result ' + (ok ? 'pass' : 'fail');
+      div.textContent = (ok ? '✓ ' : '✗ ') + name;
+      document.getElementById('log').appendChild(div);
+      if (!ok && detail) {
+        const err = document.createElement('div');
+        err.className = 'error-detail';
+        err.textContent = detail;
+        document.getElementById('log').appendChild(err);
+      }
+      console[ok ? 'log' : 'error']((ok ? '[PASS]' : '[FAIL]') + ' ' + name, detail || '');
+    }
+
+    async function runTests() {
+      const logEl = document.getElementById('log');
+
+      // ── Guard: ensure the app script exposed the test API ──────────────────
+      if (!window._sortingHatTest) {
+        logResult('window._sortingHatTest is exposed', false,
+          'sorting-hat.js did not attach window._sortingHatTest. ' +
+          'Check that the IIFE exposes the test object at its bottom.');
+        finalize();
+        return;
+      }
+
+      const {
+        saveLastIndices,
+        loadLastIndices,
+        applyScoreVector,
+        getDimensionScores,
+        resetDimensionScores,
+      } = window._sortingHatTest;
+
+      // ── Guard: ensure the required functions exist ─────────────────────────
+      if (typeof saveLastIndices !== 'function') {
+        logResult('saveLastIndices is a function', false,
+          'window._sortingHatTest.saveLastIndices is not a function.');
+        finalize();
+        return;
+      }
+      if (typeof loadLastIndices !== 'function') {
+        logResult('loadLastIndices is a function', false,
+          'window._sortingHatTest.loadLastIndices is not a function.');
+        finalize();
+        return;
+      }
+      if (typeof applyScoreVector !== 'function') {
+        logResult('applyScoreVector is a function', false,
+          'window._sortingHatTest.applyScoreVector is not a function.');
+        finalize();
+        return;
+      }
+      if (typeof getDimensionScores !== 'function') {
+        logResult('getDimensionScores is a function', false,
+          'window._sortingHatTest.getDimensionScores is not a function.');
+        finalize();
+        return;
+      }
+      if (typeof resetDimensionScores !== 'function') {
+        logResult('resetDimensionScores is a function', false,
+          'window._sortingHatTest.resetDimensionScores is not a function.');
+        finalize();
+        return;
+      }
+
+      logResult('window._sortingHatTest is exposed', true);
+      logResult('saveLastIndices is a function', true);
+      logResult('loadLastIndices is a function', true);
+      logResult('applyScoreVector is a function', true);
+      logResult('getDimensionScores is a function', true);
+      logResult('resetDimensionScores is a function', true);
+
+      // ══════════════════════════════════════════════════════════════════════
+      // Property 1 — Score vector accumulation is additive
+      // Validates: Requirements 4.1, 4.4
+      // ══════════════════════════════════════════════════════════════════════
+
+      {
+        const h2 = document.createElement('h2');
+        h2.textContent = 'Property 1 — Score vector accumulation is additive';
+        h2.style.marginTop = '1.5rem';
+        logEl.appendChild(h2);
+      }
+
+      // The eight dimension names used throughout the app.
+      const DIMENSIONS = [
+        'Courage', 'Loyalty', 'Intellect', 'Ambition',
+        'Fairness', 'Creativity', 'Cunning', 'Empathy',
+      ];
+
+      /**
+       * Arbitrary generator for a single Score_Vector:
+       * a partial map of dimension names → integer deltas (positive or negative).
+       * Each dimension is independently included with ~50% probability.
+       */
+      const scoreVectorArb = fc.record(
+        Object.fromEntries(
+          DIMENSIONS.map(dim => [
+            dim,
+            fc.oneof(
+              fc.constant(undefined),          // dimension absent from vector
+              fc.integer({ min: -5, max: 5 }), // dimension present with a delta
+            ),
+          ])
+        )
+      ).map(obj => {
+        // Remove undefined entries so the vector only contains present dimensions
+        const vec = {};
+        for (const [k, v] of Object.entries(obj)) {
+          if (v !== undefined) vec[k] = v;
+        }
+        return vec;
+      });
+
+      // ── Property 1a: applying a sequence of vectors equals per-dimension sum ─
+      //
+      // Validates: Requirements 4.1, 4.4
+      //
+      // For any array of Score_Vectors, applying each via applyScoreVector must
+      // produce dimensionScores where each dimension equals the sum of all deltas
+      // for that dimension across the entire sequence.
+      try {
+        fc.assert(
+          fc.property(
+            fc.array(scoreVectorArb, { minLength: 0, maxLength: 20 }),
+            (vectors) => {
+              // Reset state before each run
+              resetDimensionScores();
+
+              // Apply each vector
+              for (const vec of vectors) {
+                applyScoreVector(vec);
+              }
+
+              // Compute expected per-dimension sums manually
+              const expected = {};
+              for (const dim of DIMENSIONS) {
+                expected[dim] = vectors.reduce((sum, vec) => sum + (vec[dim] ?? 0), 0);
+              }
+
+              // Compare against actual dimensionScores
+              const actual = getDimensionScores();
+              for (const dim of DIMENSIONS) {
+                if (actual[dim] !== expected[dim]) return false;
+              }
+              return true;
+            }
+          ),
+          { numRuns: 200, verbose: true }
+        );
+        logResult(
+          'Property 1a: applying a sequence of Score_Vectors equals per-dimension sum (200 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 1a: applying a sequence of Score_Vectors equals per-dimension sum (200 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      // ── Property 1b: accumulation is order-independent ─────────────────────
+      //
+      // Validates: Requirements 4.1, 4.4
+      //
+      // For any non-empty array of Score_Vectors, applying them in the original
+      // order must produce the same dimensionScores as applying them in reverse
+      // order (addition is commutative).
+      try {
+        fc.assert(
+          fc.property(
+            fc.array(scoreVectorArb, { minLength: 1, maxLength: 20 }),
+            (vectors) => {
+              // Apply in original order
+              resetDimensionScores();
+              for (const vec of vectors) {
+                applyScoreVector(vec);
+              }
+              const forwardScores = { ...getDimensionScores() };
+
+              // Apply in reverse order
+              resetDimensionScores();
+              for (const vec of [...vectors].reverse()) {
+                applyScoreVector(vec);
+              }
+              const reverseScores = { ...getDimensionScores() };
+
+              // Both must be identical
+              for (const dim of DIMENSIONS) {
+                if (forwardScores[dim] !== reverseScores[dim]) return false;
+              }
+              return true;
+            }
+          ),
+          { numRuns: 200, verbose: true }
+        );
+        logResult(
+          'Property 1b: accumulation is order-independent — forward vs reverse order (200 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 1b: accumulation is order-independent — forward vs reverse order (200 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      // ── Property 1c: applying an empty vector is a no-op ───────────────────
+      //
+      // Validates: Requirements 4.4 (edge case: choice with no score deltas)
+      //
+      // Applying an empty Score_Vector {} must leave dimensionScores unchanged.
+      try {
+        fc.assert(
+          fc.property(
+            fc.array(scoreVectorArb, { minLength: 0, maxLength: 10 }),
+            (vectors) => {
+              // Set up some initial state
+              resetDimensionScores();
+              for (const vec of vectors) {
+                applyScoreVector(vec);
+              }
+              const before = { ...getDimensionScores() };
+
+              // Apply empty vector
+              applyScoreVector({});
+
+              const after = getDimensionScores();
+              for (const dim of DIMENSIONS) {
+                if (before[dim] !== after[dim]) return false;
+              }
+              return true;
+            }
+          ),
+          { numRuns: 100, verbose: true }
+        );
+        logResult(
+          'Property 1c: applying an empty Score_Vector is a no-op (100 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 1c: applying an empty Score_Vector is a no-op (100 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      // ── Property 1d: negative deltas reduce the corresponding dimension ─────
+      //
+      // Validates: Requirements 4.4 (Score_Vector deltas may be negative)
+      //
+      // For any dimension d and positive integer n, applying { d: n } then
+      // { d: -n } must leave dimensionScores[d] at its original value.
+      try {
+        fc.assert(
+          fc.property(
+            fc.constantFrom(...DIMENSIONS),
+            fc.integer({ min: 1, max: 100 }),
+            (dim, n) => {
+              resetDimensionScores();
+              const before = getDimensionScores()[dim]; // always 0 after reset
+
+              applyScoreVector({ [dim]: n });
+              applyScoreVector({ [dim]: -n });
+
+              return getDimensionScores()[dim] === before;
+            }
+          ),
+          { numRuns: 100, verbose: true }
+        );
+        logResult(
+          'Property 1d: positive then equal-magnitude negative delta cancels out (100 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 1d: positive then equal-magnitude negative delta cancels out (100 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      // ══════════════════════════════════════════════════════════════════════
+      // Property 2 — House score formula matches weighted sum
+      // Validates: Requirements 4.2, 4.3, 4.6
+      // ══════════════════════════════════════════════════════════════════════
+
+      {
+        const h2p2 = document.createElement('h2');
+        h2p2.textContent = 'Property 2 — House score formula matches weighted sum';
+        h2p2.style.marginTop = '1.5rem';
+        logEl.appendChild(h2p2);
+      }
+
+      const { computeHouseScores, DIMENSION_WEIGHTS } = window._sortingHatTest;
+
+      // Guard: ensure computeHouseScores and DIMENSION_WEIGHTS are available
+      if (typeof computeHouseScores !== 'function') {
+        logResult('computeHouseScores is a function', false,
+          'window._sortingHatTest.computeHouseScores is not a function.');
+      } else if (!DIMENSION_WEIGHTS || typeof DIMENSION_WEIGHTS !== 'object') {
+        logResult('DIMENSION_WEIGHTS is available', false,
+          'window._sortingHatTest.DIMENSION_WEIGHTS is not an object.');
+      } else {
+        logResult('computeHouseScores is a function', true);
+        logResult('DIMENSION_WEIGHTS is available', true);
+
+        // ── Property 2a: computeHouseScores matches manual weighted sum ──────
+        //
+        // Validates: Requirements 4.2, 4.3, 4.6
+        //
+        // For any dimensionScores object (8 integer values), computeHouseScores()
+        // must return four house scores where each score exactly equals
+        // Σ_d (dimensionScores[d] × (DIMENSION_WEIGHTS[house][d] ?? 0))
+        // for all dimensions d — including negative weights.
+        //
+        // Generator: 8 integers in [-50, 50] representing accumulated dimension
+        // scores after a realistic session (each question contributes ±1–3 per
+        // dimension, 12 questions → realistic range is roughly ±36).
+        try {
+          fc.assert(
+            fc.property(
+              // Generate one integer per dimension
+              fc.record({
+                Courage:    fc.integer({ min: -50, max: 50 }),
+                Loyalty:    fc.integer({ min: -50, max: 50 }),
+                Intellect:  fc.integer({ min: -50, max: 50 }),
+                Ambition:   fc.integer({ min: -50, max: 50 }),
+                Fairness:   fc.integer({ min: -50, max: 50 }),
+                Creativity: fc.integer({ min: -50, max: 50 }),
+                Cunning:    fc.integer({ min: -50, max: 50 }),
+                Empathy:    fc.integer({ min: -50, max: 50 }),
+              }),
+              (scores) => {
+                // Set dimensionScores to the generated values by resetting then
+                // applying a single vector containing all 8 dimensions.
+                resetDimensionScores();
+                applyScoreVector(scores);
+
+                // Call the function under test
+                const actual = computeHouseScores();
+
+                // Manually compute the expected weighted sum for each house
+                for (const house of Object.keys(DIMENSION_WEIGHTS)) {
+                  const weights = DIMENSION_WEIGHTS[house];
+                  let expected = 0;
+                  for (const dim of DIMENSIONS) {
+                    expected += scores[dim] * (weights[dim] ?? 0);
+                  }
+
+                  // Use a small epsilon for floating-point comparison
+                  const epsilon = 1e-9;
+                  if (Math.abs(actual[house] - expected) > epsilon) {
+                    return false;
+                  }
+                }
+                return true;
+              }
+            ),
+            { numRuns: 100, verbose: true }
+          );
+          logResult(
+            'Property 2a: computeHouseScores matches manual weighted sum including negative weights (100 runs)',
+            true
+          );
+        } catch (err) {
+          logResult(
+            'Property 2a: computeHouseScores matches manual weighted sum including negative weights (100 runs)',
+            false,
+            err.message || String(err)
+          );
+        }
+
+        // ── Property 2b: negative weights reduce score when dimension is positive ─
+        //
+        // Validates: Requirements 4.3, 4.6
+        //
+        // For any positive Cunning value, Hufflepuff's score must be lower than
+        // it would be with Cunning = 0 (because Hufflepuff has Cunning × −0.3).
+        // Similarly for Slytherin's Empathy (−0.4) and Fairness (−0.3), and
+        // Ravenclaw's Empathy (−0.2).
+        try {
+          fc.assert(
+            fc.property(
+              fc.integer({ min: 1, max: 50 }),  // positive Cunning
+              fc.integer({ min: 1, max: 50 }),  // positive Empathy
+              fc.integer({ min: 1, max: 50 }),  // positive Fairness
+              (cunningVal, empathyVal, fairnessVal) => {
+                // Baseline: all zeros
+                resetDimensionScores();
+                const baseScores = computeHouseScores();
+
+                // Apply positive Cunning — Hufflepuff should decrease
+                resetDimensionScores();
+                applyScoreVector({ Cunning: cunningVal });
+                const withCunning = computeHouseScores();
+                if (withCunning.hufflepuff >= baseScores.hufflepuff) return false;
+
+                // Apply positive Empathy — Slytherin and Ravenclaw should decrease
+                resetDimensionScores();
+                applyScoreVector({ Empathy: empathyVal });
+                const withEmpathy = computeHouseScores();
+                if (withEmpathy.slytherin >= baseScores.slytherin) return false;
+                if (withEmpathy.ravenclaw >= baseScores.ravenclaw) return false;
+
+                // Apply positive Fairness — Slytherin should decrease
+                resetDimensionScores();
+                applyScoreVector({ Fairness: fairnessVal });
+                const withFairness = computeHouseScores();
+                if (withFairness.slytherin >= baseScores.slytherin) return false;
+
+                return true;
+              }
+            ),
+            { numRuns: 100, verbose: true }
+          );
+          logResult(
+            'Property 2b: negative weights reduce house scores when corresponding dimension is positive (100 runs)',
+            true
+          );
+        } catch (err) {
+          logResult(
+            'Property 2b: negative weights reduce house scores when corresponding dimension is positive (100 runs)',
+            false,
+            err.message || String(err)
+          );
+        }
+
+        // ── Property 2c: all-zero dimensionScores produce all-zero house scores ─
+        //
+        // Validates: Requirements 4.2, 4.6 (degenerate case)
+        //
+        // When all dimension scores are 0, every house score must be exactly 0.
+        try {
+          fc.assert(
+            fc.property(
+              fc.constant(null),
+              () => {
+                resetDimensionScores();
+                const scores = computeHouseScores();
+                for (const house of Object.keys(DIMENSION_WEIGHTS)) {
+                  if (scores[house] !== 0) return false;
+                }
+                return true;
+              }
+            ),
+            { numRuns: 100, verbose: true }
+          );
+          logResult(
+            'Property 2c: all-zero dimensionScores produce all-zero house scores (100 runs)',
+            true
+          );
+        } catch (err) {
+          logResult(
+            'Property 2c: all-zero dimensionScores produce all-zero house scores (100 runs)',
+            false,
+            err.message || String(err)
+          );
+        }
+      }
+
+      // ── Section header ─────────────────────────────────────────────────────
+      const h2 = document.createElement('h2');
+      h2.textContent = 'Property 8 — Last-used indices persistence round-trip';
+      h2.style.marginTop = '1.5rem';
+      logEl.appendChild(h2);
+
+      // ── Helpers ────────────────────────────────────────────────────────────
+
+      /**
+       * Clean up the localStorage key used by saveLastIndices / loadLastIndices
+       * before each property run so tests are isolated.
+       */
+      function cleanStorage() {
+        try { localStorage.removeItem('sh_last_indices'); } catch (_) {}
+      }
+
+      // ── Property 8a: round-trip preserves values and order (arbitrary arrays) ─
+      //
+      // Validates: Requirements 8.6
+      //
+      // For any array of integers (representing question indices),
+      // saveLastIndices(arr) followed by loadLastIndices() must return an array
+      // that is deeply equal to arr (same values, same order).
+      //
+      // Generator: arrays of integers in the range [0, 999] (realistic index space),
+      // length 0–30 (covers empty, typical 12-element, and oversized arrays).
+      try {
+        fc.assert(
+          fc.property(
+            fc.array(fc.integer({ min: 0, max: 999 }), { minLength: 0, maxLength: 30 }),
+            (indices) => {
+              cleanStorage();
+              saveLastIndices(indices);
+              const loaded = loadLastIndices();
+
+              // Must be an array
+              if (!Array.isArray(loaded)) return false;
+              // Must have the same length
+              if (loaded.length !== indices.length) return false;
+              // Must have the same values in the same order
+              for (let i = 0; i < indices.length; i++) {
+                if (loaded[i] !== indices[i]) return false;
+              }
+              return true;
+            }
+          ),
+          { numRuns: 200, verbose: true }
+        );
+        logResult(
+          'Property 8a: round-trip preserves values and order for arbitrary index arrays (200 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 8a: round-trip preserves values and order for arbitrary index arrays (200 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      // ── Property 8b: round-trip on empty array returns empty array ─────────
+      //
+      // Validates: Requirements 8.6 (edge case: no previous session)
+      //
+      // saveLastIndices([]) → loadLastIndices() must return [].
+      try {
+        fc.assert(
+          fc.property(
+            fc.constant([]),
+            (indices) => {
+              cleanStorage();
+              saveLastIndices(indices);
+              const loaded = loadLastIndices();
+              return Array.isArray(loaded) && loaded.length === 0;
+            }
+          ),
+          { numRuns: 100, verbose: true }
+        );
+        logResult(
+          'Property 8b: round-trip on empty array returns empty array (100 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 8b: round-trip on empty array returns empty array (100 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      // ── Property 8c: round-trip on exactly 12 indices (typical session) ────
+      //
+      // Validates: Requirements 8.6 (normal session of 12 questions)
+      //
+      // For any array of exactly 12 distinct integers in [0, 29] (a realistic
+      // session drawn from a 30-question bank), the round-trip must be lossless.
+      try {
+        fc.assert(
+          fc.property(
+            // Generate 12 unique indices from [0, 29]
+            fc.uniqueArray(fc.integer({ min: 0, max: 29 }), { minLength: 12, maxLength: 12 }),
+            (indices) => {
+              cleanStorage();
+              saveLastIndices(indices);
+              const loaded = loadLastIndices();
+
+              if (!Array.isArray(loaded)) return false;
+              if (loaded.length !== 12) return false;
+              for (let i = 0; i < 12; i++) {
+                if (loaded[i] !== indices[i]) return false;
+              }
+              return true;
+            }
+          ),
+          { numRuns: 200, verbose: true }
+        );
+        logResult(
+          'Property 8c: round-trip on exactly 12 distinct indices (typical session, 200 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 8c: round-trip on exactly 12 distinct indices (typical session, 200 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      // ── Property 8d: successive saves overwrite — last write wins ──────────
+      //
+      // Validates: Requirements 8.6 (retake overwrites previous session indices)
+      //
+      // For any two arrays arr1 and arr2, calling saveLastIndices(arr1) then
+      // saveLastIndices(arr2) must result in loadLastIndices() returning arr2.
+      try {
+        fc.assert(
+          fc.property(
+            fc.array(fc.integer({ min: 0, max: 999 }), { minLength: 0, maxLength: 30 }),
+            fc.array(fc.integer({ min: 0, max: 999 }), { minLength: 0, maxLength: 30 }),
+            (arr1, arr2) => {
+              cleanStorage();
+              saveLastIndices(arr1);
+              saveLastIndices(arr2);
+              const loaded = loadLastIndices();
+
+              if (!Array.isArray(loaded)) return false;
+              if (loaded.length !== arr2.length) return false;
+              for (let i = 0; i < arr2.length; i++) {
+                if (loaded[i] !== arr2[i]) return false;
+              }
+              return true;
+            }
+          ),
+          { numRuns: 200, verbose: true }
+        );
+        logResult(
+          'Property 8d: successive saves overwrite — last write wins (200 runs)',
+          true
+        );
+      } catch (err) {
+        logResult(
+          'Property 8d: successive saves overwrite — last write wins (200 runs)',
+          false,
+          err.message || String(err)
+        );
+      }
+
+      finalize();
+    }
+
+    function finalize() {
+      const total = passed + failed;
+      const summaryEl = document.getElementById('summary');
+      if (failed === 0) {
+        summaryEl.className = 'summary pass';
+        summaryEl.textContent = `✓ All ${total} checks passed`;
+      } else {
+        summaryEl.className = 'summary fail';
+        summaryEl.textContent = `✗ ${failed} of ${total} checks failed`;
+      }
+    }
+
+    // Run after the DOM and scripts are ready
+    window.addEventListener('load', runTests);
+  </script>
+</body>
+</html>
