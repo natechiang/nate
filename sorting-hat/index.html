@@ -41,6 +41,8 @@
   <script>
   // ── UI Controller ──────────────────────────────────────────────
   (function() {
+    // Pull constants from sorting-hat.js (exposed via window._sortingHatTest)
+    const { QUESTION_BANK, TIEBREAKER_QUESTION, HOUSE_DATA, DIMENSION_WEIGHTS, CONFIDENCE_THRESHOLD } = window._sortingHatTest;
     const messagesEl  = document.getElementById('messages');
     const inputEl     = document.getElementById('user-input');
     const sendBtn     = document.getElementById('send-btn');
@@ -127,14 +129,8 @@
     }
 
     function computeHouseScores() {
-      const WEIGHTS = {
-        gryffindor: { Courage:1.0, Loyalty:0.6, Ambition:0.4, Empathy:0.5 },
-        hufflepuff: { Loyalty:1.0, Fairness:0.8, Empathy:0.8, Creativity:0.4, Cunning:-0.3 },
-        ravenclaw:  { Intellect:1.0, Creativity:0.8, Fairness:0.5, Cunning:0.4, Empathy:-0.2 },
-        slytherin:  { Ambition:1.0, Cunning:0.9, Intellect:0.5, Courage:0.3, Empathy:-0.4, Fairness:-0.3 },
-      };
       const result = {};
-      for (const [house, weights] of Object.entries(WEIGHTS)) {
+      for (const [house, weights] of Object.entries(DIMENSION_WEIGHTS)) {
         result[house] = Object.entries(weights).reduce((sum, [dim, w]) => sum + (scores[dim]||0)*w, 0);
       }
       return result;
@@ -143,7 +139,7 @@
     function needsTiebreaker(hs) {
       const sorted = Object.values(hs).sort((a,b)=>b-a);
       if (sorted[1]<=0) return false;
-      return (sorted[0]/sorted[1]) < 1.5;
+      return (sorted[0]/sorted[1]) < CONFIDENCE_THRESHOLD;
     }
 
     function assignHouse(hs) {
